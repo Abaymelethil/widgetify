@@ -7,6 +7,8 @@ import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffColorFilter
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
@@ -732,14 +734,33 @@ object WidgetRenderer {
         val team = findTeam(snapshot, config.teamId)
             ?: return bmp
 
-        val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = 8f
-            color = textColor
+        val logoBmp = MediaCache.loadTeamLogo(team.id)
+        if (logoBmp != null) {
+            val maxW = 240f
+            val maxH = 148f
+            val scale = minOf(maxW / logoBmp.width.toFloat(), maxH / logoBmp.height.toFloat())
+            val drawW = logoBmp.width * scale
+            val drawH = logoBmp.height * scale
+            val dst = RectF(
+                (w - drawW) / 2f,
+                114f - drawH / 2f,
+                (w + drawW) / 2f,
+                114f + drawH / 2f
+            )
+            val logoPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
+                colorFilter = PorterDuffColorFilter(textColor, PorterDuff.Mode.SRC_IN)
+            }
+            c.drawBitmap(logoBmp, null, dst, logoPaint)
+        } else {
+            val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = 8f
+                color = textColor
+            }
+            c.drawCircle(w / 2f, 114f, 76f, ring)
+            val monoP = displayPaint(48f, textColor, Paint.Align.CENTER)
+            c.drawText(team.shortName.take(3).uppercase(Locale.US), w / 2f, baselineForCenterY(114f, monoP), monoP)
         }
-        c.drawCircle(w / 2f, 114f, 76f, ring)
-        val monoP = displayPaint(48f, textColor, Paint.Align.CENTER)
-        c.drawText(team.shortName.take(3).uppercase(Locale.US), w / 2f, baselineForCenterY(114f, monoP), monoP)
 
         val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = textColor; alpha = 170; strokeWidth = 3f }
         c.drawLine(52f, 218f, w - 52f, 218f, line)

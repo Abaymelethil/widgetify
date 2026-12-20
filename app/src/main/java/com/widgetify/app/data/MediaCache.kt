@@ -28,6 +28,7 @@ object MediaCache {
 
     private val headshotMemCache = mutableMapOf<String, Bitmap>()
     private val carMemCache = mutableMapOf<String, Bitmap>()
+    private val logoMemCache = mutableMapOf<String, Bitmap>()
     private val circuitMemCache = mutableMapOf<String, List<Pair<Float, Float>>>()
 
     fun init(context: Context) {
@@ -38,6 +39,7 @@ object MediaCache {
 
     private fun headshotsDir(): File? = cacheRoot?.let { File(it, "driver_headshots").apply { mkdirs() } }
     private fun carsDir(): File? = cacheRoot?.let { File(it, "team_cars").apply { mkdirs() } }
+    private fun logosDir(): File? = cacheRoot?.let { File(it, "team_logos").apply { mkdirs() } }
     private fun circuitsDir(): File? = cacheRoot?.let { File(it, "circuits").apply { mkdirs() } }
 
     private fun carSlugFor(teamId: String): String? {
@@ -66,6 +68,18 @@ object MediaCache {
         return runCatching {
             BitmapFactory.decodeFile(file.absolutePath)?.also { bmp ->
                 carMemCache[slug] = bmp
+            }
+        }.getOrNull()
+    }
+
+    fun loadTeamLogo(teamId: String): Bitmap? {
+        val slug = carSlugFor(teamId) ?: return null
+        logoMemCache[slug]?.let { return it }
+        val file = logosDir()?.let { File(it, "$slug.webp") } ?: return null
+        if (!file.exists() || file.length() == 0L) return null
+        return runCatching {
+            BitmapFactory.decodeFile(file.absolutePath)?.also { bmp ->
+                logoMemCache[slug] = bmp
             }
         }.getOrNull()
     }
@@ -135,9 +149,32 @@ object MediaCache {
         syncDriverHeadshots(snapshot)
         // 2. Sync real 2026 F1 car side-profile renders
         syncTeamCars(snapshot)
-        // 3. Sync circuit GeoJSON outlines for last race and next race
+        // 3. Sync real 2026 F1 team logos
+        syncTeamLogos(snapshot)
+        // 4. Sync circuit GeoJSON outlines for last race and next race
         snapshot.lastRace?.raceName?.let { fetchCircuitIfNeeded(it) }
         snapshot.nextRace?.raceName?.let { fetchCircuitIfNeeded(it) }
+    }
+
+    private fun syncTeamLogos(snapshot: F1Snapshot) {
+        val dir = logosDir() ?: return
+        val slugs = snapshot.teams.mapNotNull { carSlugFor(it.id) }.distinct()
+        slugs.forEach { slug ->
+            val file = File(dir, "$slug.webp")
+            if (file.exists() && file.length() > 0L) return@forEach
+            val url = "https://media.formula1.com/image/upload/c_lfill,w_256/q_auto/v1740000001/common/f1/2026/$slug/2026${slug}logowhite.webp"
+            runCatching {
+                val req = Request.Builder().url(url).build()
+                client.newCall(req).execute().use { resp ->
+                    if (!resp.isSuccessful) return@use
+                    val bytes = resp.body?.bytes() ?: return@use
+                    if (bytes.isNotEmpty()) {
+                        file.writeBytes(bytes)
+                        logoMemCache.remove(slug)
+                    }
+                }
+            }
+        }
     }
 
     private fun syncTeamCars(snapshot: F1Snapshot) {
