@@ -224,8 +224,7 @@ object WidgetRenderer {
         val pal = paletteFor(config.theme)
         drawRoundedBg(c, w.toFloat(), h.toFloat(), 44f, pal)
 
-        val driver = snapshot.drivers.firstOrNull { it.id == config.driverId }
-            ?: snapshot.drivers.firstOrNull()
+        val driver = findDriver(snapshot, config.driverId)
             ?: return bmp
 
         val teamColor = driver.teamColorHex.toInt()
@@ -309,8 +308,7 @@ object WidgetRenderer {
         val pal = paletteFor(config.theme)
         drawRoundedBg(c, w.toFloat(), h.toFloat(), 44f, pal)
 
-        val team = snapshot.teams.firstOrNull { it.id == config.teamId }
-            ?: snapshot.teams.firstOrNull()
+        val team = findTeam(snapshot, config.teamId)
             ?: return bmp
         val teamColor = team.colorHex.toInt()
 
@@ -701,8 +699,7 @@ object WidgetRenderer {
             c.drawRoundRect(RectF(4f, 4f, w - 4f, h - 4f), 56f, 56f, bg)
         }
 
-        val driver = snapshot.drivers.firstOrNull { it.id == config.driverId }
-            ?: snapshot.drivers.firstOrNull()
+        val driver = findDriver(snapshot, config.driverId)
             ?: return bmp
 
         c.drawText(driver.number, w / 2f, 114f, widePaint(82f, textColor, Paint.Align.CENTER))
@@ -732,8 +729,7 @@ object WidgetRenderer {
             c.drawRoundRect(RectF(4f, 4f, w - 4f, h - 4f), 56f, 56f, bg)
         }
 
-        val team = snapshot.teams.firstOrNull { it.id == config.teamId }
-            ?: snapshot.teams.firstOrNull()
+        val team = findTeam(snapshot, config.teamId)
             ?: return bmp
 
         val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -1236,6 +1232,30 @@ object WidgetRenderer {
             close()
         }
         c.drawPath(path, p)
+    }
+
+    private fun findDriver(snapshot: F1Snapshot, query: String?): DriverInfo? {
+        if (query.isNullOrBlank()) return snapshot.drivers.firstOrNull()
+        val q = query.trim()
+        return snapshot.drivers.firstOrNull { it.id.equals(q, ignoreCase = true) }
+            ?: snapshot.drivers.firstOrNull {
+                it.familyName.equals(q, ignoreCase = true) ||
+                    it.code.equals(q, ignoreCase = true) ||
+                    it.id.contains(q, ignoreCase = true)
+            }
+            ?: snapshot.drivers.firstOrNull()
+    }
+
+    private fun findTeam(snapshot: F1Snapshot, query: String?): TeamInfo? {
+        if (query.isNullOrBlank()) return snapshot.teams.firstOrNull()
+        val q = query.trim()
+        return snapshot.teams.firstOrNull { it.id.equals(q, ignoreCase = true) }
+            ?: snapshot.teams.firstOrNull {
+                it.shortName.equals(q, ignoreCase = true) ||
+                    it.name.contains(q, ignoreCase = true) ||
+                    it.id.contains(q, ignoreCase = true)
+            }
+            ?: snapshot.teams.firstOrNull()
     }
 
     private fun blendAlpha(rgb: Int, alphaByte: Int): Int =

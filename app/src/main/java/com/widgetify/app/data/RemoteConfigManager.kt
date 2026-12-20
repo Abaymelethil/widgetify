@@ -19,9 +19,9 @@ data class RemoteNotificationsConfig(
 
 @Serializable
 data class RemoteConfig(
-    val configVersion: Int = 2,
+    val configVersion: Int = 3,
     val weatherLeadDays: Int = 3,
-    val previewDriverId: String = "verstappen",
+    val previewDriverId: String = "max_verstappen",
     val previewTeamId: String = "mercedes",
     val carUrlTemplate: String = "https://media.formula1.com/image/upload/c_lfill,w_720/q_auto/v1740000001/common/f1/2026/{slug}/2026{slug}carright.webp",
     val circuitUrlTemplate: String = "https://raw.githubusercontent.com/bacinger/f1-circuits/master/circuits/{slug}.geojson",
