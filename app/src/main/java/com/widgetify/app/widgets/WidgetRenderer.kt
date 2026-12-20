@@ -472,9 +472,69 @@ object WidgetRenderer {
         var drewRedDivider = false
 
         if (isTesting) {
-            // Keep the signature red divider under the header so R0 matches the race cards
+            // Signature red divider under header
             c.drawLine(26f, 180f, w - 26f, 180f, redLine)
-            drewRedDivider = true
+
+            // Left frosted venue + Bahrain circuit card so R0 feels rich and balanced
+            val venueRect = RectF(26f, 202f, 334f, 606f)
+            drawFrostedCard(c, venueRect, 20f, pal)
+            drawCircuitOutline(c, venueRect.centerX(), 338f, pal.textPrimary, "Bahrain", size = 186f)
+            c.drawText(
+                race.locality.ifBlank { "SAKHIR" }.uppercase(Locale.US),
+                venueRect.centerX(),
+                506f,
+                displayPaint(25f, pal.textPrimary, Paint.Align.CENTER)
+            )
+            c.drawText(
+                "BAHRAIN CIRCUIT",
+                venueRect.centerX(),
+                540f,
+                displayAltPaint(18f, pal.textSecondary, bold = true, align = Paint.Align.CENTER)
+            )
+            c.drawText(
+                "PRE-SEASON",
+                venueRect.centerX(),
+                574f,
+                displayAltPaint(16f, pal.accentRed, bold = true, align = Paint.Align.CENTER)
+            )
+
+            val hairLine = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = pal.textSecondary
+                alpha = 45
+                strokeWidth = 1.6f
+            }
+            var ty = 248f
+            val tStep = 102f
+            sessions.forEachIndexed { idx, s ->
+                val label = when (s.shortName) {
+                    "D1" -> "DAY 1"
+                    "D2" -> "DAY 2"
+                    "D3" -> "DAY 3"
+                    "D4" -> "DAY 4"
+                    else -> s.name.uppercase(Locale.US)
+                }
+                val sPaint = displayPaint(31f, pal.textPrimary)
+                c.drawText(label, 366f, baselineForCenterY(ty, sPaint), sPaint)
+
+                val timeText = formatSessionTime(s.isoUtc, config.use24h)
+                val timeP = displayAltPaint(27f, pal.textPrimary, bold = false, align = Paint.Align.CENTER)
+                val pillW = maxOf(158f, timeP.measureText(timeText) + 42f)
+                val pillRight = 1054f
+                val pillLeft = pillRight - pillW
+                val pillRect = RectF(pillLeft, ty - 25f, pillRight, ty + 25f)
+                drawPill(c, pillRect, 13f, pal)
+                c.drawText(timeText, pillRect.centerX(), baselineForCenterY(ty, timeP), timeP)
+
+                val dayLblP = displayAltPaint(22f, pal.textSecondary, bold = true, align = Paint.Align.RIGHT)
+                c.drawText(s.dayOfWeek, pillLeft - 20f, baselineForCenterY(ty, dayLblP), dayLblP)
+
+                if (idx < sessions.lastIndex) {
+                    val sepY = ty + tStep / 2f
+                    c.drawLine(366f, sepY, 1054f, sepY, hairLine)
+                }
+                ty += tStep
+            }
+            return bmp
         }
 
         sessions.forEach { s ->
@@ -1221,17 +1281,16 @@ object WidgetRenderer {
         c.drawCircle(fwX, fwY, 6f, hub)
     }
 
-    private fun drawCircuitOutline(c: Canvas, cx: Float, cy: Float, color: Int, raceName: String = "") {
+    private fun drawCircuitOutline(c: Canvas, cx: Float, cy: Float, color: Int, raceName: String = "", size: Float = 104f) {
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             this.color = color
             style = Paint.Style.STROKE
-            strokeWidth = 4.2f
+            strokeWidth = if (size > 140f) 5.2f else 4.2f
             strokeJoin = Paint.Join.ROUND
             strokeCap = Paint.Cap.ROUND
         }
         val pts = if (raceName.isNotBlank()) MediaCache.loadCircuitPoints(raceName) else null
         if (!pts.isNullOrEmpty()) {
-            val size = 104f
             val left = cx - size / 2f
             val top = cy - size / 2f
             val path = Path()
