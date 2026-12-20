@@ -747,7 +747,9 @@ object WidgetRenderer {
                 (w + drawW) / 2f,
                 114f + drawH / 2f
             )
-            val logoPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+            val logoPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
+                colorFilter = PorterDuffColorFilter(textColor, PorterDuff.Mode.SRC_IN)
+            }
             c.drawBitmap(logoBmp, null, dst, logoPaint)
         } else {
             val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {

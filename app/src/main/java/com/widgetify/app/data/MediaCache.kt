@@ -39,7 +39,7 @@ object MediaCache {
 
     private fun headshotsDir(): File? = cacheRoot?.let { File(it, "driver_headshots").apply { mkdirs() } }
     private fun carsDir(): File? = cacheRoot?.let { File(it, "team_cars").apply { mkdirs() } }
-    private fun logosDir(): File? = cacheRoot?.let { File(it, "team_logos_v2").apply { mkdirs() } }
+    private fun logosDir(): File? = cacheRoot?.let { File(it, "team_logos_v3").apply { mkdirs() } }
     private fun circuitsDir(): File? = cacheRoot?.let { File(it, "circuits").apply { mkdirs() } }
 
     private fun carSlugFor(teamId: String): String? {
@@ -78,10 +78,40 @@ object MediaCache {
         val file = logosDir()?.let { File(it, "$slug.webp") } ?: return null
         if (!file.exists() || file.length() == 0L) return null
         return runCatching {
-            BitmapFactory.decodeFile(file.absolutePath)?.also { bmp ->
-                logoMemCache[slug] = bmp
-            }
+            val raw = BitmapFactory.decodeFile(file.absolutePath) ?: return@runCatching null
+            val processed = if (slug == "ferrari") extractDarkMaskBitmap(raw) else raw
+            logoMemCache[slug] = processed
+            processed
         }.getOrNull()
+    }
+
+    /** Extracts dark ink (prancing horse + border) from Ferrari's yellow shield into a smooth alpha mask. */
+    private fun extractDarkMaskBitmap(src: Bitmap): Bitmap {
+        val w = src.width
+        val h = src.height
+        val pixels = IntArray(w * h)
+        src.getPixels(pixels, 0, w, 0, 0, w, h)
+        for (i in pixels.indices) {
+            val c = pixels[i]
+            val a = (c ushr 24) and 0xFF
+            if (a < 20) {
+                pixels[i] = 0
+                continue
+            }
+            val r = (c ushr 16) and 0xFF
+            val g = (c ushr 8) and 0xFF
+            val b = c and 0xFF
+            val lum = (r * 299 + g * 587 + b * 114) / 1000
+            val maskAlpha = when {
+                lum <= 85 -> a
+                lum >= 140 -> 0
+                else -> (((140 - lum) / 55f) * a).toInt().coerceIn(0, 255)
+            }
+            pixels[i] = (maskAlpha shl 24) or 0x00FFFFFF
+        }
+        return Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).apply {
+            setPixels(pixels, 0, w, 0, 0, w, h)
+        }
     }
 
     private fun circuitSlugFor(name: String): String? {
@@ -162,7 +192,8 @@ object MediaCache {
         slugs.forEach { slug ->
             val file = File(dir, "$slug.webp")
             if (file.exists() && file.length() > 0L) return@forEach
-            val url = "https://media.formula1.com/image/upload/c_lfill,w_256/q_auto/v1740000001/common/f1/2026/$slug/2026${slug}logo.webp"
+            val asset = if (slug == "ferrari") "2026ferrarilogo.webp" else "2026${slug}logowhite.webp"
+            val url = "https://media.formula1.com/image/upload/c_lfill,w_256/q_auto/v1740000001/common/f1/2026/$slug/$asset"
             runCatching {
                 val req = Request.Builder().url(url).build()
                 client.newCall(req).execute().use { resp ->
