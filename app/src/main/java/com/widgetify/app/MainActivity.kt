@@ -80,12 +80,14 @@ class MainActivity : ComponentActivity() {
                 var pendingUpdate by remember {
                     mutableStateOf<UpdateChecker.CheckResult.UpdateAvailable?>(null)
                 }
+                var previewRefreshKey by remember { mutableIntStateOf(0) }
 
                 LaunchedEffect(Unit) {
                     RemoteConfigManager.refresh(applicationContext)
                     val snapshot = F1Repository.refreshFromNetwork(applicationContext)
                     WidgetUpdater.updateAllWidgets(applicationContext)
                     RaceNotificationHelper.scheduleNextRaceAlerts(applicationContext, snapshot)
+                    previewRefreshKey++
 
                     if (UpdateChecker.shouldAutoCheck(applicationContext)) {
                         UpdateChecker.markChecked(applicationContext)
@@ -101,7 +103,7 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                WidgetifyMainScreen()
+                WidgetifyMainScreen(previewRefreshKey = previewRefreshKey)
 
                 pendingUpdate?.let { update ->
                     AlertDialog(
@@ -147,7 +149,7 @@ class MainActivity : ComponentActivity() {
 private data class NavTab(val label: String, val icon: ImageVector)
 
 @Composable
-private fun WidgetifyMainScreen() {
+private fun WidgetifyMainScreen(previewRefreshKey: Int = 0) {
     val tabs = remember {
         listOf(
             NavTab("Widgets", Icons.Outlined.GridView),
@@ -211,7 +213,7 @@ private fun WidgetifyMainScreen() {
         }
     ) { innerPadding ->
         when (selectedTab) {
-            0 -> WidgetsTab(Modifier.padding(innerPadding))
+            0 -> WidgetsTab(Modifier.padding(innerPadding), refreshKey = previewRefreshKey)
             else -> MoreTab(Modifier.padding(innerPadding))
         }
     }

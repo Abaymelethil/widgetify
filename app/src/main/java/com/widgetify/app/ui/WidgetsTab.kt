@@ -41,12 +41,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.widgetify.app.R
+import com.widgetify.app.data.F1Repository
+import com.widgetify.app.data.F1Snapshot
+import com.widgetify.app.data.RemoteConfig
+import com.widgetify.app.data.RemoteConfigManager
+import com.widgetify.app.data.WidgetConfig
+import com.widgetify.app.data.WidgetTheme
+import com.widgetify.app.widgets.WidgetRenderer
 import com.widgetify.app.widgets.driver.DriverWidgetReceiver
 import com.widgetify.app.widgets.lastrace.LastRaceWidgetReceiver
 import com.widgetify.app.widgets.nextrace.NextRoundWidgetReceiver
@@ -69,9 +76,17 @@ private enum class PreviewType {
 }
 
 @Composable
-fun WidgetsTab(modifier: Modifier = Modifier) {
+fun WidgetsTab(
+    modifier: Modifier = Modifier,
+    refreshKey: Int = 0
+) {
     val context = LocalContext.current
     var showLockStarInfo by remember { mutableStateOf(false) }
+
+    val (snapshot, remoteCfg) = remember(refreshKey) {
+        WidgetRenderer.initFonts(context)
+        F1Repository.getCachedSnapshot(context) to RemoteConfigManager.get(context)
+    }
 
     val freeWidgets = remember {
         listOf(
@@ -118,7 +133,9 @@ fun WidgetsTab(modifier: Modifier = Modifier) {
         }
         items(freeWidgets.size) { index ->
             val item = freeWidgets[index]
-            WidgetCard(item = item) { pinWidget(context, item.receiverClass) }
+            WidgetCard(item = item, snapshot = snapshot, remoteCfg = remoteCfg, refreshKey = refreshKey) {
+                pinWidget(context, item.receiverClass)
+            }
         }
 
         item {
@@ -127,7 +144,9 @@ fun WidgetsTab(modifier: Modifier = Modifier) {
         }
         items(premiumWidgets.size) { index ->
             val item = premiumWidgets[index]
-            WidgetCard(item = item) { pinWidget(context, item.receiverClass) }
+            WidgetCard(item = item, snapshot = snapshot, remoteCfg = remoteCfg, refreshKey = refreshKey) {
+                pinWidget(context, item.receiverClass)
+            }
         }
 
         item {
@@ -164,7 +183,9 @@ fun WidgetsTab(modifier: Modifier = Modifier) {
         }
         items(transparentWidgets.size) { index ->
             val item = transparentWidgets[index]
-            WidgetCard(item = item) { pinWidget(context, item.receiverClass) }
+            WidgetCard(item = item, snapshot = snapshot, remoteCfg = remoteCfg, refreshKey = refreshKey) {
+                pinWidget(context, item.receiverClass)
+            }
         }
 
         item { Spacer(modifier = Modifier.height(16.dp)) }
@@ -208,6 +229,9 @@ private fun SectionHeader(title: String) {
 @Composable
 private fun WidgetCard(
     item: WidgetItemSpec,
+    snapshot: F1Snapshot,
+    remoteCfg: RemoteConfig,
+    refreshKey: Int,
     onClick: () -> Unit
 ) {
     Surface(
@@ -224,7 +248,12 @@ private fun WidgetCard(
                 .padding(horizontal = 16.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            WidgetThumbnail(type = item.previewType)
+            WidgetThumbnail(
+                type = item.previewType,
+                snapshot = snapshot,
+                remoteCfg = remoteCfg,
+                refreshKey = refreshKey
+            )
             Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -255,17 +284,36 @@ private fun WidgetCard(
 }
 
 @Composable
-private fun WidgetThumbnail(type: PreviewType) {
-    val resId = when (type) {
-        PreviewType.DRIVER -> R.drawable.preview_driver
-        PreviewType.TEAM -> R.drawable.preview_team
-        PreviewType.NEXT_RACE -> R.drawable.preview_next_race
-        PreviewType.LAST_SESSION -> R.drawable.preview_last_session
-        PreviewType.WCC -> R.drawable.preview_wcc
-        PreviewType.WDC -> R.drawable.preview_wdc
-        PreviewType.TRANS_DRIVER -> R.drawable.preview_trans_driver
-        PreviewType.TRANS_TEAM -> R.drawable.preview_trans_team
-        PreviewType.TRANS_RACE -> R.drawable.preview_trans_countdown
+private fun WidgetThumbnail(
+    type: PreviewType,
+    snapshot: F1Snapshot,
+    remoteCfg: RemoteConfig,
+    refreshKey: Int
+) {
+    val bmp = remember(type, refreshKey, remoteCfg.previewDriverId, remoteCfg.previewTeamId) {
+        val cfg = WidgetConfig(
+            appWidgetId = -1,
+            driverId = remoteCfg.previewDriverId,
+            teamId = remoteCfg.previewTeamId,
+            theme = WidgetTheme.DEFAULT,
+            use24h = false,
+            showCountdown = true,
+            showWeather = true,
+            useFahrenheit = false,
+            showBackground = true,
+            darkFont = false
+        )
+        when (type) {
+            PreviewType.DRIVER -> WidgetRenderer.renderDriverWidget(cfg, snapshot)
+            PreviewType.TEAM -> WidgetRenderer.renderTeamWidget(cfg, snapshot)
+            PreviewType.NEXT_RACE -> WidgetRenderer.renderNextRaceWidget(cfg, snapshot)
+            PreviewType.LAST_SESSION -> WidgetRenderer.renderLastSessionWidget(cfg, snapshot)
+            PreviewType.WCC -> WidgetRenderer.renderWccWidget(cfg, snapshot)
+            PreviewType.WDC -> WidgetRenderer.renderWdcWidget(cfg, snapshot)
+            PreviewType.TRANS_DRIVER -> WidgetRenderer.renderTransparentDriverWidget(cfg, snapshot)
+            PreviewType.TRANS_TEAM -> WidgetRenderer.renderTransparentTeamWidget(cfg, snapshot)
+            PreviewType.TRANS_RACE -> WidgetRenderer.renderTransparentCountdownWidget(cfg, snapshot)
+        }
     }
 
     Box(
@@ -276,9 +324,9 @@ private fun WidgetThumbnail(type: PreviewType) {
         contentAlignment = Alignment.Center
     ) {
         Image(
-            painter = painterResource(id = resId),
+            bitmap = bmp.asImageBitmap(),
             contentDescription = null,
-            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+            contentScale = ContentScale.Fit,
             modifier = Modifier.fillMaxSize()
         )
     }
