@@ -1,0 +1,299 @@
+package com.widgetify.app.ui
+
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Context
+import android.os.Build
+import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.rounded.NorthEast
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.widgetify.app.R
+import com.widgetify.app.widgets.driver.DriverWidgetReceiver
+import com.widgetify.app.widgets.lastrace.LastRaceWidgetReceiver
+import com.widgetify.app.widgets.nextrace.NextRoundWidgetReceiver
+import com.widgetify.app.widgets.team.TeamWidgetReceiver
+import com.widgetify.app.widgets.transparent.TransparentCountdownWidgetReceiver
+import com.widgetify.app.widgets.transparent.TransparentDriverWidgetReceiver
+import com.widgetify.app.widgets.transparent.TransparentTeamWidgetReceiver
+import com.widgetify.app.widgets.wcc.WccWidgetReceiver
+import com.widgetify.app.widgets.wdc.WdcWidgetReceiver
+
+private data class WidgetItemSpec(
+    val title: String,
+    val description: String,
+    val receiverClass: Class<*>,
+    val previewType: PreviewType
+)
+
+private enum class PreviewType {
+    DRIVER, TEAM, NEXT_RACE, LAST_SESSION, WCC, WDC, TRANS_DRIVER, TRANS_TEAM, TRANS_RACE
+}
+
+@Composable
+fun WidgetsTab(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    var showLockStarInfo by remember { mutableStateOf(false) }
+
+    val freeWidgets = remember {
+        listOf(
+            WidgetItemSpec("Driver widget", "Displays current driver standings and points", DriverWidgetReceiver::class.java, PreviewType.DRIVER),
+            WidgetItemSpec("Team widget", "Displays current team standings and points", TeamWidgetReceiver::class.java, PreviewType.TEAM),
+            WidgetItemSpec("Next race widget", "Countdown to next race with session timings", NextRoundWidgetReceiver::class.java, PreviewType.NEXT_RACE)
+        )
+    }
+    val premiumWidgets = remember {
+        listOf(
+            WidgetItemSpec("Last session widget", "Previous session results (FP1,FP2,..) with timing or points", LastRaceWidgetReceiver::class.java, PreviewType.LAST_SESSION),
+            WidgetItemSpec("WCC widget", "Detailed constructor championship standings with points", WccWidgetReceiver::class.java, PreviewType.WCC),
+            WidgetItemSpec("WDC widget", "Detailed driver championship standings with points", WdcWidgetReceiver::class.java, PreviewType.WDC)
+        )
+    }
+    val transparentWidgets = remember {
+        listOf(
+            WidgetItemSpec("Driver widget", "Minimalist transparent driver widget for lockscreen", TransparentDriverWidgetReceiver::class.java, PreviewType.TRANS_DRIVER),
+            WidgetItemSpec("Team widget", "Minimalist transparent team widget for lockscreen", TransparentTeamWidgetReceiver::class.java, PreviewType.TRANS_TEAM),
+            WidgetItemSpec("Next race widget", "Minimalist transparent race countdown for lockscreen", TransparentCountdownWidgetReceiver::class.java, PreviewType.TRANS_RACE)
+        )
+    }
+
+    LazyColumn(
+        modifier = modifier
+            .fillMaxSize()
+            .background(WidgetifyColors.BgDark),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item {
+            Text(
+                text = "WIDGETS",
+                fontFamily = WidgetifyFonts.Display,
+                color = WidgetifyColors.TextPrimary,
+                fontSize = 18.sp,
+                letterSpacing = 0.5.sp,
+                modifier = Modifier.padding(top = 6.dp, bottom = 14.dp)
+            )
+        }
+
+        item {
+            SectionHeader("ESSENTIAL WIDGETS")
+        }
+        items(freeWidgets.size) { index ->
+            val item = freeWidgets[index]
+            WidgetCard(item = item) { pinWidget(context, item.receiverClass) }
+        }
+
+        item {
+            Spacer(modifier = Modifier.height(14.dp))
+            SectionHeader("STANDINGS & RESULTS")
+        }
+        items(premiumWidgets.size) { index ->
+            val item = premiumWidgets[index]
+            WidgetCard(item = item) { pinWidget(context, item.receiverClass) }
+        }
+
+        item {
+            Spacer(modifier = Modifier.height(14.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "TRANSPARENT WIDGETS",
+                        fontFamily = WidgetifyFonts.Display,
+                        color = Color(0xFFD0D0D0),
+                        fontSize = 11.5.sp,
+                        letterSpacing = 0.2.sp
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "(Made for Samsung Goodlock/LockStar)",
+                        fontFamily = WidgetifyFonts.Body,
+                        color = WidgetifyColors.TextSecondary,
+                        fontSize = 14.sp
+                    )
+                }
+                IconButton(onClick = { showLockStarInfo = true }) {
+                    Icon(
+                        imageVector = Icons.Outlined.Info,
+                        contentDescription = "Transparent widget info",
+                        tint = WidgetifyColors.TextPrimary
+                    )
+                }
+            }
+        }
+        items(transparentWidgets.size) { index ->
+            val item = transparentWidgets[index]
+            WidgetCard(item = item) { pinWidget(context, item.receiverClass) }
+        }
+
+        item { Spacer(modifier = Modifier.height(16.dp)) }
+    }
+
+    if (showLockStarInfo) {
+        AlertDialog(
+            onDismissRequest = { showLockStarInfo = false },
+            containerColor = WidgetifyColors.SurfaceDark,
+            titleContentColor = WidgetifyColors.TextPrimary,
+            textContentColor = WidgetifyColors.TextSecondary,
+            title = { Text("Transparent Lockscreen Widgets", fontFamily = WidgetifyFonts.Display, fontSize = 15.sp) },
+            text = {
+                Text(
+                    "These minimalist transparent widgets are designed for Samsung Good Lock / LockStar and home screens. " +
+                        "You can toggle the translucent background and switch between light or dark fonts in each widget's settings.",
+                    fontFamily = WidgetifyFonts.Body
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { showLockStarInfo = false }) {
+                    Text("Got it", color = WidgetifyColors.F1Red, fontFamily = WidgetifyFonts.Body, fontWeight = FontWeight.Bold)
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun SectionHeader(title: String) {
+    Text(
+        text = title,
+        fontFamily = WidgetifyFonts.Display,
+        color = Color(0xFFD0D0D0),
+        fontSize = 11.5.sp,
+        letterSpacing = 0.2.sp,
+        modifier = Modifier.padding(vertical = 4.dp)
+    )
+}
+
+@Composable
+private fun WidgetCard(
+    item: WidgetItemSpec,
+    onClick: () -> Unit
+) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(16.dp),
+        color = WidgetifyColors.SurfaceDark
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            WidgetThumbnail(type = item.previewType)
+            Spacer(modifier = Modifier.width(16.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = item.title,
+                    fontFamily = WidgetifyFonts.DisplayAlt,
+                    fontWeight = FontWeight.Bold,
+                    color = WidgetifyColors.TextPrimary,
+                    fontSize = 16.sp
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = item.description,
+                    fontFamily = WidgetifyFonts.Body,
+                    color = WidgetifyColors.TextSecondary,
+                    fontSize = 14.sp,
+                    lineHeight = 19.sp
+                )
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            Icon(
+                imageVector = Icons.Rounded.NorthEast,
+                contentDescription = "Add widget",
+                tint = WidgetifyColors.TextPrimary,
+                modifier = Modifier.size(22.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun WidgetThumbnail(type: PreviewType) {
+    val resId = when (type) {
+        PreviewType.DRIVER -> R.drawable.preview_driver
+        PreviewType.TEAM -> R.drawable.preview_team
+        PreviewType.NEXT_RACE -> R.drawable.preview_next_race
+        PreviewType.LAST_SESSION -> R.drawable.preview_last_session
+        PreviewType.WCC -> R.drawable.preview_wcc
+        PreviewType.WDC -> R.drawable.preview_wdc
+        PreviewType.TRANS_DRIVER -> R.drawable.preview_trans_driver
+        PreviewType.TRANS_TEAM -> R.drawable.preview_trans_team
+        PreviewType.TRANS_RACE -> R.drawable.preview_trans_countdown
+    }
+
+    Box(
+        modifier = Modifier
+            .size(74.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(Color(0xFF141414)),
+        contentAlignment = Alignment.Center
+    ) {
+        Image(
+            painter = painterResource(id = resId),
+            contentDescription = null,
+            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+    }
+}
+
+private fun pinWidget(context: Context, receiverClass: Class<*>) {
+    val manager = AppWidgetManager.getInstance(context)
+    val provider = ComponentName(context, receiverClass)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && manager.isRequestPinAppWidgetSupported) {
+        manager.requestPinAppWidget(provider, null, null)
+    } else {
+        Toast.makeText(
+            context,
+            "Long-press your home screen and add Widgetify from the Widgets menu.",
+            Toast.LENGTH_LONG
+        ).show()
+    }
+}

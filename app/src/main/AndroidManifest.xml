@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".WidgetifyApp"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Widgetify">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Widgetify">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Widget Configuration Activities -->
+        <activity
+            android:name=".widgets.driver.DriverWidgetConfigurationActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Widgetify">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".widgets.team.TeamWidgetConfigurationActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Widgetify">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".widgets.nextrace.NextRoundConfigurationActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Widgetify">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".widgets.lastrace.LastRaceConfigurationActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Widgetify">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".widgets.wcc.WccConfigurationActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Widgetify">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".widgets.wdc.WdcConfigurationActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Widgetify">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".widgets.transparent.TransparentDriverWidgetConfigurationActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Widgetify">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".widgets.transparent.TransparentTeamWidgetConfigurationActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Widgetify">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".widgets.transparent.TransparentCountdownWidgetConfigurationActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Widgetify">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <!-- AppWidget Receivers -->
+        <receiver
+            android:name=".widgets.driver.DriverWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_driver_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_driver_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.team.TeamWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_team_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_team_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.nextrace.NextRoundWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_next_race_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_next_race_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.lastrace.LastRaceWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_last_session_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_last_session_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.wcc.WccWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_wcc_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_wcc_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.wdc.WdcWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_wdc_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_wdc_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.transparent.TransparentDriverWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_trans_driver_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_trans_driver_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.transparent.TransparentTeamWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_trans_team_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_trans_team_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.transparent.TransparentCountdownWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_trans_countdown_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_trans_countdown_info" />
+        </receiver>
+
+        <service
+            android:name=".widgets.wdc.WdcWidgetService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+
+        <receiver
+            android:name=".notifications.RaceNotificationReceiver"
+            android:exported="false" />
+
+    </application>
+</manifest>

@@ -1,0 +1,30 @@
+<resources>
+    <string name="app_name">Widgetify</string>
+
+    <string name="widget_driver_name">Driver</string>
+    <string name="widget_driver_desc">Favorite driver widget</string>
+
+    <string name="widget_team_name">Team</string>
+    <string name="widget_team_desc">Favorite team widget</string>
+
+    <string name="widget_next_race_name">Next race</string>
+    <string name="widget_next_race_desc">Next race countdown widget</string>
+
+    <string name="widget_last_session_name">Last session</string>
+    <string name="widget_last_session_desc">Last session results widget</string>
+
+    <string name="widget_wcc_name">WCC</string>
+    <string name="widget_wcc_desc">Constructor championship standings widget</string>
+
+    <string name="widget_wdc_name">WDC</string>
+    <string name="widget_wdc_desc">Driver championship standings widget</string>
+
+    <string name="widget_trans_driver_name">Transparent Driver</string>
+    <string name="widget_trans_driver_desc">Minimalist transparent driver widget for lockscreen</string>
+
+    <string name="widget_trans_team_name">Transparent Team</string>
+    <string name="widget_trans_team_desc">Minimalist transparent team widget for lockscreen</string>
+
+    <string name="widget_trans_countdown_name">Transparent Next race</string>
+    <string name="widget_trans_countdown_desc">Minimalist transparent race countdown for lockscreen</string>
+</resources>

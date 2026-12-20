@@ -1,0 +1,7 @@
+<resources>
+    <color name="bg_dark">#0E0E0E</color>
+    <color name="surface_dark">#1A1A1A</color>
+    <color name="f1_red">#E10600</color>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+</resources>
