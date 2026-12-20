@@ -232,5 +232,9 @@
             android:name=".notifications.RaceNotificationReceiver"
             android:exported="false" />
 
+        <receiver
+            android:name=".widgets.WidgetTapReceiver"
+            android:exported="false" />
+
     </application>
 </manifest>

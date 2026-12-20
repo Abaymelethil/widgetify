@@ -3,10 +3,12 @@ package com.widgetify.app.widgets
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.net.Uri
 import android.os.Bundle
 import android.widget.RemoteViews
 import com.widgetify.app.R
@@ -112,9 +114,73 @@ object WidgetUpdater {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             views.setOnClickPendingIntent(R.id.widget_image, pi)
+        } else if (WidgetPrefs.isDoubleTapSettingsEnabled(context)) {
+            views.setOnClickPendingIntent(
+                R.id.widget_image,
+                createDoubleTapPendingIntent(context, appWidgetId, configActivity)
+            )
         }
-        // Reconfiguration is exclusively via long-press -> Settings (widgetFeatures="reconfigurable")
+        // Reconfiguration is via long-press -> Settings or optional double-tap
         manager.updateAppWidget(appWidgetId, views)
+    }
+
+    fun createDoubleTapPendingIntent(
+        context: Context,
+        appWidgetId: Int,
+        configActivity: Class<*>
+    ): PendingIntent {
+        val intent = Intent(context, WidgetTapReceiver::class.java).apply {
+            action = WidgetTapReceiver.ACTION_WIDGET_TAP
+            data = Uri.parse("widgetify://tap/$appWidgetId")
+            putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+            putExtra(WidgetTapReceiver.EXTRA_CONFIG_CLASS, configActivity.name)
+        }
+        return PendingIntent.getBroadcast(
+            context,
+            appWidgetId,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+}
+
+class WidgetTapReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != ACTION_WIDGET_TAP) return
+        if (!WidgetPrefs.isDoubleTapSettingsEnabled(context)) return
+
+        val appWidgetId = intent.getIntExtra(
+            AppWidgetManager.EXTRA_APPWIDGET_ID,
+            AppWidgetManager.INVALID_APPWIDGET_ID
+        )
+        val configClassName = intent.getStringExtra(EXTRA_CONFIG_CLASS) ?: return
+        if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
+
+        val prefs = context.getSharedPreferences(TAP_PREFS, Context.MODE_PRIVATE)
+        val key = "last_tap_$appWidgetId"
+        val now = System.currentTimeMillis()
+        val lastTap = prefs.getLong(key, 0L)
+
+        if (now - lastTap in 1..DOUBLE_TAP_WINDOW_MS) {
+            prefs.edit().putLong(key, 0L).apply()
+            runCatching {
+                val clazz = Class.forName(configClassName)
+                val cfgIntent = Intent(context, clazz).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+                }
+                context.startActivity(cfgIntent)
+            }
+        } else {
+            prefs.edit().putLong(key, now).apply()
+        }
+    }
+
+    companion object {
+        const val ACTION_WIDGET_TAP = "com.widgetify.app.ACTION_WIDGET_TAP"
+        const val EXTRA_CONFIG_CLASS = "config_class_name"
+        private const val TAP_PREFS = "widgetify_tap_prefs"
+        private const val DOUBLE_TAP_WINDOW_MS = 500L
     }
 }
 

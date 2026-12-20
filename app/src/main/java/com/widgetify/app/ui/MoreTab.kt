@@ -33,6 +33,7 @@ import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.SystemUpdate
+import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -62,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.widgetify.app.BuildConfig
 import com.widgetify.app.data.F1Repository
+import com.widgetify.app.data.WidgetPrefs
 import com.widgetify.app.notifications.RaceNotificationHelper
 import com.widgetify.app.updates.UpdateChecker
 import com.widgetify.app.widgets.WidgetUpdater
@@ -77,6 +79,7 @@ fun MoreTab(modifier: Modifier = Modifier) {
     var showAbout by remember { mutableStateOf(false) }
     var showPrivacy by remember { mutableStateOf(false) }
     var alertsEnabled by remember { mutableStateOf(RaceNotificationHelper.isEnabled(context)) }
+    var doubleTapSettings by remember { mutableStateOf(WidgetPrefs.isDoubleTapSettingsEnabled(context)) }
     var targetAppLabel by remember { mutableStateOf(RaceNotificationHelper.getTargetLabel(context)) }
     var targetAppPkg by remember { mutableStateOf(RaceNotificationHelper.getTargetPackage(context)) }
     var showAppPicker by remember { mutableStateOf(false) }
@@ -117,6 +120,71 @@ fun MoreTab(modifier: Modifier = Modifier) {
                     }
                 }
             )
+        }
+
+        item {
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = "WIDGETS",
+                fontFamily = WidgetifyFonts.Display,
+                color = WidgetifyColors.TextSecondary,
+                fontSize = 11.5.sp,
+                letterSpacing = 0.3.sp
+            )
+        }
+
+        item {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                color = WidgetifyColors.SurfaceDark
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 18.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.TouchApp,
+                        contentDescription = null,
+                        tint = WidgetifyColors.TextPrimary,
+                        modifier = Modifier.size(22.dp)
+                    )
+                    Spacer(modifier = Modifier.width(16.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Double-tap for settings",
+                            fontFamily = WidgetifyFonts.DisplayAlt,
+                            fontWeight = FontWeight.Bold,
+                            color = WidgetifyColors.TextPrimary,
+                            fontSize = 15.sp
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = "Double-tap a widget to open its customize screen",
+                            fontFamily = WidgetifyFonts.Body,
+                            color = WidgetifyColors.TextSecondary,
+                            fontSize = 13.sp
+                        )
+                    }
+                    Switch(
+                        checked = doubleTapSettings,
+                        onCheckedChange = { checked ->
+                            doubleTapSettings = checked
+                            WidgetPrefs.setDoubleTapSettingsEnabled(context, checked)
+                            WidgetUpdater.updateAllWidgets(context)
+                        },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = Color.White,
+                            checkedTrackColor = WidgetifyColors.F1Red,
+                            uncheckedThumbColor = Color.White,
+                            uncheckedTrackColor = Color(0xFF2E2E2E),
+                            uncheckedBorderColor = Color(0xFF424242)
+                        )
+                    )
+                }
+            }
         }
 
         item {

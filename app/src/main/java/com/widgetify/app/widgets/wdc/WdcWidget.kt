@@ -20,6 +20,7 @@ import com.widgetify.app.widgets.BaseWidgetConfigActivity
 import com.widgetify.app.widgets.BaseWidgetProvider
 import com.widgetify.app.widgets.ConfigScreenSpec
 import com.widgetify.app.widgets.WidgetRenderer
+import com.widgetify.app.widgets.WidgetUpdater
 
 class WdcWidgetReceiver : BaseWidgetProvider() {
     override val configActivity = WdcConfigurationActivity::class.java
@@ -80,7 +81,16 @@ class WdcWidgetReceiver : BaseWidgetProvider() {
             @Suppress("DEPRECATION")
             views.setRemoteAdapter(R.id.wdc_list, serviceIntent)
 
-            // Reconfiguration is exclusively via long-press -> Settings (widgetFeatures="reconfigurable")
+            if (WidgetPrefs.isDoubleTapSettingsEnabled(context)) {
+                val tapPi = WidgetUpdater.createDoubleTapPendingIntent(
+                    context,
+                    appWidgetId,
+                    WdcConfigurationActivity::class.java
+                )
+                views.setOnClickPendingIntent(R.id.wdc_header, tapPi)
+                views.setPendingIntentTemplate(R.id.wdc_list, tapPi)
+            }
+
             manager.updateAppWidget(appWidgetId, views)
             @Suppress("DEPRECATION")
             manager.notifyAppWidgetViewDataChanged(appWidgetId, R.id.wdc_list)
@@ -143,6 +153,7 @@ private class WdcRemoteViewsFactory(
         val rowViews = RemoteViews(context.packageName, R.layout.widget_wdc_row)
         val bmp = WidgetRenderer.renderWdcRowBitmap(config, driver, widthDp, compact)
         rowViews.setImageViewBitmap(R.id.wdc_row_image, bmp)
+        rowViews.setOnClickFillInIntent(R.id.wdc_row_image, Intent())
         return rowViews
     }
 

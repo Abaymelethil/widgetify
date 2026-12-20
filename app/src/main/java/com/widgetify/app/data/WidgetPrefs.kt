@@ -4,6 +4,16 @@ import android.content.Context
 
 object WidgetPrefs {
     private const val PREFS_NAME = "widgetify_widget_prefs"
+    private const val KEY_DOUBLE_TAP_SETTINGS = "double_tap_settings"
+
+    fun isDoubleTapSettingsEnabled(context: Context): Boolean =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_DOUBLE_TAP_SETTINGS, true)
+
+    fun setDoubleTapSettingsEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_DOUBLE_TAP_SETTINGS, enabled).apply()
+    }
 
     fun saveConfig(context: Context, config: WidgetConfig) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
