@@ -1,0 +1,30 @@
+{
+  "configVersion": 1,
+  "weatherLeadDays": 3,
+  "carUrlTemplate": "https://media.formula1.com/image/upload/c_lfill,w_720/q_auto/v1740000001/common/f1/2026/{slug}/2026{slug}carright.webp",
+  "circuitUrlTemplate": "https://raw.githubusercontent.com/bacinger/f1-circuits/master/circuits/{slug}.geojson",
+  "notifications": {
+    "qualy": [
+      "Stopwatch is primed! Qualifying goes green in 5 minutes — grab your seat.",
+      "5 minutes to Q1! Who's finding the wall and who's taking pole?",
+      "Purple sectors incoming — Qualifying starts in 5 minutes. Don't blink!",
+      "Tires warming, tempers rising. Qualifying starts in 5 minutes."
+    ],
+    "race": [
+      "It's almost lights out and away we go! Grand Prix starts in 5 minutes.",
+      "5 minutes to formation lap! Strategists are already sweating.",
+      "Engine roar in 5! Grand Prix is about to begin — lock in.",
+      "One turn 1 away from chaos. Lights out in 5 minutes!"
+    ],
+    "sprint": [
+      "Short, sharp, chaotic — the Sprint starts in 5 minutes!",
+      "5 minutes until Sprint lights out. Elbows out!",
+      "No time to save tires — Sprint begins in 5 minutes."
+    ],
+    "sq": [
+      "No margin for error — Sprint Qualifying starts in 5 minutes!",
+      "5 minutes to SQ1! Blink and you'll miss pole.",
+      "One-shot pace mode activated. Sprint Quali in 5 minutes!"
+    ]
+  }
+}

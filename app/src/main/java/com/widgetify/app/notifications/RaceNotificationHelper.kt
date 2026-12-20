@@ -14,6 +14,7 @@ import androidx.core.app.NotificationManagerCompat
 import com.widgetify.app.MainActivity
 import com.widgetify.app.R
 import com.widgetify.app.data.F1Snapshot
+import com.widgetify.app.data.RemoteConfigManager
 import java.time.Instant
 
 object RaceNotificationHelper {
@@ -92,12 +93,15 @@ object RaceNotificationHelper {
         manager.createNotificationChannel(channel)
     }
 
-    private fun pickBody(shortName: String): String = when (shortName) {
-        "QUALY" -> qualyLines.random()
-        "RACE" -> raceLines.random()
-        "SPRINT" -> sprintLines.random()
-        "SQ" -> sprintQualyLines.random()
-        else -> "Session starts in 5 minutes!"
+    private fun pickBody(context: Context, shortName: String): String {
+        val remote = RemoteConfigManager.get(context).notifications
+        return when (shortName) {
+            "QUALY" -> remote.qualy.ifEmpty { qualyLines }.random()
+            "RACE" -> remote.race.ifEmpty { raceLines }.random()
+            "SPRINT" -> remote.sprint.ifEmpty { sprintLines }.random()
+            "SQ" -> remote.sq.ifEmpty { sprintQualyLines }.random()
+            else -> "Session starts in 5 minutes!"
+        }
     }
 
     private fun sessionTitle(shortName: String): String = when (shortName) {
@@ -138,7 +142,7 @@ object RaceNotificationHelper {
         )
 
         val title = "$raceName $flagEmoji • ${sessionTitle(shortName)} in 5m"
-        val body = pickBody(shortName)
+        val body = pickBody(context, shortName)
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)

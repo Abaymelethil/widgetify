@@ -45,6 +45,21 @@ object UpdateChecker {
         data class Error(val message: String) : CheckResult()
     }
 
+    private const val PREFS_NAME = "widgetify_updates"
+    private const val KEY_LAST_CHECK = "last_check_millis"
+    private const val CHECK_INTERVAL_MS = 24L * 60L * 60L * 1000L
+
+    fun shouldAutoCheck(context: Context): Boolean {
+        val last = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getLong(KEY_LAST_CHECK, 0L)
+        return (System.currentTimeMillis() - last) >= CHECK_INTERVAL_MS
+    }
+
+    fun markChecked(context: Context) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putLong(KEY_LAST_CHECK, System.currentTimeMillis()).apply()
+    }
+
     suspend fun checkForUpdates(): CheckResult = withContext(Dispatchers.IO) {
         if (GITHUB_REPO.isBlank()) {
             return@withContext CheckResult.RepoNotConfigured
