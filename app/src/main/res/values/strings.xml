@@ -19,12 +19,12 @@
     <string name="widget_wdc_name">WDC</string>
     <string name="widget_wdc_desc">Driver championship standings widget</string>
 
-    <string name="widget_trans_driver_name">Transparent Driver</string>
-    <string name="widget_trans_driver_desc">Minimalist transparent driver widget for lockscreen</string>
+    <string name="widget_trans_driver_name">Minimalistic Driver</string>
+    <string name="widget_trans_driver_desc">Minimalistic driver widget for home &amp; lockscreen</string>
 
-    <string name="widget_trans_team_name">Transparent Team</string>
-    <string name="widget_trans_team_desc">Minimalist transparent team widget for lockscreen</string>
+    <string name="widget_trans_team_name">Minimalistic Team</string>
+    <string name="widget_trans_team_desc">Minimalistic team widget for home &amp; lockscreen</string>
 
-    <string name="widget_trans_countdown_name">Transparent Next race</string>
-    <string name="widget_trans_countdown_desc">Minimalist transparent race countdown for lockscreen</string>
+    <string name="widget_trans_countdown_name">Minimalistic Next race</string>
+    <string name="widget_trans_countdown_desc">Minimalistic race countdown for home &amp; lockscreen</string>
 </resources>

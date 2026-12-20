@@ -21,14 +21,14 @@ Pulls live standings, schedules, and results from [Jolpica-F1](https://github.co
 | :---: | :---: |
 | ![Driver](screenshots/preview_driver.png) | ![Team](screenshots/preview_team.png) |
 
-### Minimal / Transparent
+### Minimalistic
 | Driver | Team | Countdown |
 | :---: | :---: | :---: |
-| ![Transparent Driver](screenshots/preview_trans_driver.png) | ![Transparent Team](screenshots/preview_trans_team.png) | ![Transparent Countdown](screenshots/preview_trans_countdown.png) |
+| ![Minimalistic Driver](screenshots/preview_trans_driver.png) | ![Minimalistic Team](screenshots/preview_trans_team.png) | ![Minimalistic Countdown](screenshots/preview_trans_countdown.png) |
 
 ## What's inside
 
-- **9 widgets** across home screen and lockscreen (Next Race, Last Race, WDC, WCC, Driver, Team, plus 3 transparent minimalist ones).
+- **9 widgets** across home screen and lockscreen (Next Race, Last Race, WDC, WCC, Driver, Team, plus 3 minimalistic ones).
 - **Scrollable WDC** standings that adjust cleanly when resized narrower.
 - **Race alerts** 5 minutes before Sprint Qualifying, Sprint, Qualifying, and Grand Prix (skips practices). Tap the notification to jump straight into whichever app you pick.
 - **6 themes**: Default, Formula 1, Dark, Light, Translucent, and Transparent.

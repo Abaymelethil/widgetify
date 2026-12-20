@@ -104,9 +104,9 @@ fun WidgetsTab(
     }
     val transparentWidgets = remember {
         listOf(
-            WidgetItemSpec("Driver widget", "Minimalist transparent driver widget for lockscreen", TransparentDriverWidgetReceiver::class.java, PreviewType.TRANS_DRIVER),
-            WidgetItemSpec("Team widget", "Minimalist transparent team widget for lockscreen", TransparentTeamWidgetReceiver::class.java, PreviewType.TRANS_TEAM),
-            WidgetItemSpec("Next race widget", "Minimalist transparent race countdown for lockscreen", TransparentCountdownWidgetReceiver::class.java, PreviewType.TRANS_RACE)
+            WidgetItemSpec("Driver widget", "Minimalistic driver widget for lockscreen", TransparentDriverWidgetReceiver::class.java, PreviewType.TRANS_DRIVER),
+            WidgetItemSpec("Team widget", "Minimalistic team widget for lockscreen", TransparentTeamWidgetReceiver::class.java, PreviewType.TRANS_TEAM),
+            WidgetItemSpec("Next race widget", "Minimalistic race countdown for lockscreen", TransparentCountdownWidgetReceiver::class.java, PreviewType.TRANS_RACE)
         )
     }
 
@@ -158,7 +158,7 @@ fun WidgetsTab(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "TRANSPARENT WIDGETS",
+                        text = "MINIMALISTIC WIDGETS",
                         fontFamily = WidgetifyFonts.Display,
                         color = Color(0xFFD0D0D0),
                         fontSize = 11.5.sp,
