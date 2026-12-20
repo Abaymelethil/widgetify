@@ -8,6 +8,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.widgetify.app.notifications.RaceNotificationHelper
+import com.widgetify.app.updates.UpdateChecker
 import com.widgetify.app.widgets.WidgetUpdater
 import java.util.concurrent.TimeUnit
 
@@ -17,9 +18,21 @@ class WidgetRefreshWorker(
 ) : CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result {
+        RemoteConfigManager.refresh(applicationContext)
         val snapshot = F1Repository.refreshFromNetwork(applicationContext)
         WidgetUpdater.updateAllWidgets(applicationContext)
         RaceNotificationHelper.scheduleNextRaceAlerts(applicationContext, snapshot)
+        if (UpdateChecker.shouldAutoCheck(applicationContext)) {
+            UpdateChecker.markChecked(applicationContext)
+            val result = UpdateChecker.checkForUpdates()
+            if (result is UpdateChecker.CheckResult.UpdateAvailable) {
+                UpdateChecker.showUpdateNotification(
+                    applicationContext,
+                    result.latestVersion,
+                    result.releaseNotes
+                )
+            }
+        }
         return Result.success()
     }
 

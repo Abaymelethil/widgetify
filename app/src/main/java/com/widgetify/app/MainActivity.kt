@@ -91,6 +91,11 @@ class MainActivity : ComponentActivity() {
                         UpdateChecker.markChecked(applicationContext)
                         val result = UpdateChecker.checkForUpdates()
                         if (result is UpdateChecker.CheckResult.UpdateAvailable) {
+                            UpdateChecker.showUpdateNotification(
+                                applicationContext,
+                                result.latestVersion,
+                                result.releaseNotes
+                            )
                             pendingUpdate = result
                         }
                     }

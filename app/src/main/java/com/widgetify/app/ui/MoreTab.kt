@@ -232,6 +232,11 @@ fun MoreTab(modifier: Modifier = Modifier) {
                                 Toast.makeText(context, "You're up to date (v${result.currentVersion})", Toast.LENGTH_SHORT).show()
                             }
                             is UpdateChecker.CheckResult.UpdateAvailable -> {
+                                UpdateChecker.showUpdateNotification(
+                                    context,
+                                    result.latestVersion,
+                                    result.releaseNotes
+                                )
                                 availableUpdate = result
                             }
                             is UpdateChecker.CheckResult.Error -> {
