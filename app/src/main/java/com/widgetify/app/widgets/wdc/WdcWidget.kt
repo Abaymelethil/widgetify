@@ -81,14 +81,27 @@ class WdcWidgetReceiver : BaseWidgetProvider() {
             @Suppress("DEPRECATION")
             views.setRemoteAdapter(R.id.wdc_list, serviceIntent)
 
-            if (WidgetPrefs.isDoubleTapSettingsEnabled(context)) {
-                val tapPi = WidgetUpdater.createDoubleTapPendingIntent(
-                    context,
-                    appWidgetId,
-                    WdcConfigurationActivity::class.java
+            if (snapshot.isMock) {
+                views.setViewVisibility(R.id.test_tap_overlay, android.view.View.VISIBLE)
+                views.setOnClickPendingIntent(
+                    R.id.test_tap_prev,
+                    WidgetUpdater.createTestStepPendingIntent(context, appWidgetId, WdcConfigurationActivity::class.java, -1)
                 )
-                views.setOnClickPendingIntent(R.id.wdc_header, tapPi)
-                views.setPendingIntentTemplate(R.id.wdc_list, tapPi)
+                views.setOnClickPendingIntent(
+                    R.id.test_tap_next,
+                    WidgetUpdater.createTestStepPendingIntent(context, appWidgetId, WdcConfigurationActivity::class.java, +1)
+                )
+            } else {
+                views.setViewVisibility(R.id.test_tap_overlay, android.view.View.GONE)
+                if (WidgetPrefs.isDoubleTapSettingsEnabled(context)) {
+                    val tapPi = WidgetUpdater.createDoubleTapPendingIntent(
+                        context,
+                        appWidgetId,
+                        WdcConfigurationActivity::class.java
+                    )
+                    views.setOnClickPendingIntent(R.id.wdc_header, tapPi)
+                    views.setPendingIntentTemplate(R.id.wdc_list, tapPi)
+                }
             }
 
             manager.updateAppWidget(appWidgetId, views)

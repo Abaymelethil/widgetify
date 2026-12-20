@@ -3,17 +3,17 @@ package com.widgetify.app.data
 object F1Catalog {
 
     fun teamColor(constructorId: String): Long = when (constructorId.lowercase()) {
-        "mclaren" -> 0xFFFF8000
-        "ferrari" -> 0xFFE8002D
-        "red_bull", "red bull" -> 0xFF3671C6
-        "mercedes" -> 0xFF27F4D2
+        "mclaren" -> 0xFFF47600
+        "ferrari" -> 0xFFED1131
+        "red_bull", "red bull" -> 0xFF4781D7
+        "mercedes" -> 0xFF00D7B6
         "aston_martin", "aston martin" -> 0xFF229971
-        "alpine" -> 0xFFFF87BC
-        "williams" -> 0xFF64C4FF
-        "rb", "racing_bulls", "alphatauri" -> 0xFF6692FF
-        "sauber", "kick_sauber", "audi" -> 0xFF52E252
-        "haas" -> 0xFFB6BABD
-        "cadillac" -> 0xFFCCCCCC
+        "alpine" -> 0xFF00A1E8
+        "williams" -> 0xFF1868DB
+        "rb", "racing_bulls", "alphatauri" -> 0xFF6C98FF
+        "sauber", "kick_sauber", "audi" -> 0xFFF50537
+        "haas" -> 0xFF9C9FA2
+        "cadillac" -> 0xFF909090
         else -> 0xFFE10600
     }
 
@@ -26,8 +26,7 @@ object F1Catalog {
         name.contains("Alpine", ignoreCase = true) -> "Alpine"
         name.contains("Williams", ignoreCase = true) -> "Williams"
         name.contains("Haas", ignoreCase = true) -> "Haas"
-        name.contains("Sauber", ignoreCase = true) -> "Sauber"
-        name.contains("Audi", ignoreCase = true) -> "Audi"
+        name.contains("Sauber", ignoreCase = true) || name.contains("Audi", ignoreCase = true) -> "Audi"
         name.contains("RB", ignoreCase = true) || name.contains("Racing Bulls", ignoreCase = true) -> "Racing Bulls"
         name.contains("Cadillac", ignoreCase = true) -> "Cadillac"
         else -> name
@@ -85,24 +84,24 @@ object F1Catalog {
 
     fun fallbackSnapshot(): F1Snapshot {
         val drivers = listOf(
-            DriverInfo("norris", "NOR", "4", "Lando", "Norris", "British", "\uD83C\uDDEC\uD83C\uDDE7", "mclaren", "McLaren", 0xFFFF8000, 1, "62", 2),
-            DriverInfo("piastri", "PIA", "81", "Oscar", "Piastri", "Australian", "\uD83C\uDDE6\uD83C\uDDFA", "mclaren", "McLaren", 0xFFFF8000, 2, "54", 1),
-            DriverInfo("verstappen", "VER", "1", "Max", "Verstappen", "Dutch", "\uD83C\uDDF3\uD83C\uDDF1", "red_bull", "Red Bull", 0xFF3671C6, 3, "48", 1),
-            DriverInfo("leclerc", "LEC", "16", "Charles", "Leclerc", "Monegasque", "\uD83C\uDDF2\uD83C\uDDE8", "ferrari", "Ferrari", 0xFFE8002D, 4, "42", 0),
-            DriverInfo("hamilton", "HAM", "44", "Lewis", "Hamilton", "British", "\uD83C\uDDEC\uD83C\uDDE7", "ferrari", "Ferrari", 0xFFE8002D, 5, "38", 0),
-            DriverInfo("russell", "RUS", "63", "George", "Russell", "British", "\uD83C\uDDEC\uD83C\uDDE7", "mercedes", "Mercedes", 0xFF27F4D2, 6, "35", 0),
-            DriverInfo("antonelli", "ANT", "12", "Kimi", "Antonelli", "Italian", "\uD83C\uDDEE\uD83C\uDDF9", "mercedes", "Mercedes", 0xFF27F4D2, 7, "22", 0),
-            DriverInfo("sainz", "SAI", "55", "Carlos", "Sainz", "Spanish", "\uD83C\uDDEA\uD83C\uDDF8", "williams", "Williams", 0xFF64C4FF, 8, "18", 0),
-            DriverInfo("albon", "ALB", "23", "Alexander", "Albon", "Thai", "\uD83C\uDDF9\uD83C\uDDED", "williams", "Williams", 0xFF64C4FF, 9, "14", 0),
-            DriverInfo("alonso", "ALO", "14", "Fernando", "Alonso", "Spanish", "\uD83C\uDDEA\uD83C\uDDF8", "aston_martin", "Aston Martin", 0xFF229971, 10, "10", 0)
+            DriverInfo("norris", "NOR", "4", "Lando", "Norris", "British", "\uD83C\uDDEC\uD83C\uDDE7", "mclaren", "McLaren", 0xFFFF8000, 1, "0", 0),
+            DriverInfo("piastri", "PIA", "81", "Oscar", "Piastri", "Australian", "\uD83C\uDDE6\uD83C\uDDFA", "mclaren", "McLaren", 0xFFFF8000, 2, "0", 0),
+            DriverInfo("max_verstappen", "VER", "3", "Max", "Verstappen", "Dutch", "\uD83C\uDDF3\uD83C\uDDF1", "red_bull", "Red Bull", 0xFF3671C6, 3, "0", 0),
+            DriverInfo("leclerc", "LEC", "16", "Charles", "Leclerc", "Monegasque", "\uD83C\uDDF2\uD83C\uDDE8", "ferrari", "Ferrari", 0xFFE8002D, 4, "0", 0),
+            DriverInfo("hamilton", "HAM", "44", "Lewis", "Hamilton", "British", "\uD83C\uDDEC\uD83C\uDDE7", "ferrari", "Ferrari", 0xFFE8002D, 5, "0", 0),
+            DriverInfo("russell", "RUS", "63", "George", "Russell", "British", "\uD83C\uDDEC\uD83C\uDDE7", "mercedes", "Mercedes", 0xFF27F4D2, 6, "0", 0),
+            DriverInfo("antonelli", "ANT", "1", "Kimi", "Antonelli", "Italian", "\uD83C\uDDEE\uD83C\uDDF9", "mercedes", "Mercedes", 0xFF27F4D2, 7, "0", 0),
+            DriverInfo("sainz", "SAI", "55", "Carlos", "Sainz", "Spanish", "\uD83C\uDDEA\uD83C\uDDF8", "williams", "Williams", 0xFF64C4FF, 8, "0", 0),
+            DriverInfo("albon", "ALB", "23", "Alexander", "Albon", "Thai", "\uD83C\uDDF9\uD83C\uDDED", "williams", "Williams", 0xFF64C4FF, 9, "0", 0),
+            DriverInfo("alonso", "ALO", "14", "Fernando", "Alonso", "Spanish", "\uD83C\uDDEA\uD83C\uDDF8", "aston_martin", "Aston Martin", 0xFF229971, 10, "0", 0)
         )
         val teams = listOf(
-            TeamInfo("mclaren", "McLaren", "McLaren", 0xFFFF8000, 1, "116", 3, listOf(DriverTag("4", "NOR"), DriverTag("81", "PIA"))),
-            TeamInfo("ferrari", "Ferrari", "Ferrari", 0xFFE8002D, 2, "80", 0, listOf(DriverTag("44", "HAM"), DriverTag("16", "LEC"))),
-            TeamInfo("mercedes", "Mercedes", "Mercedes", 0xFF27F4D2, 3, "57", 0, listOf(DriverTag("63", "RUS"), DriverTag("12", "ANT"))),
-            TeamInfo("red_bull", "Red Bull", "Red Bull", 0xFF3671C6, 4, "54", 1, listOf(DriverTag("1", "VER"), DriverTag("22", "TSU"))),
-            TeamInfo("williams", "Williams", "Williams", 0xFF64C4FF, 5, "32", 0, listOf(DriverTag("55", "SAI"), DriverTag("23", "ALB"))),
-            TeamInfo("aston_martin", "Aston Martin", "Aston Martin", 0xFF229971, 6, "14", 0, listOf(DriverTag("14", "ALO"), DriverTag("18", "STR")))
+            TeamInfo("mclaren", "McLaren", "McLaren", 0xFFFF8000, 1, "0", 0, listOf(DriverTag("4", "NOR"), DriverTag("81", "PIA"))),
+            TeamInfo("ferrari", "Ferrari", "Ferrari", 0xFFE8002D, 2, "0", 0, listOf(DriverTag("44", "HAM"), DriverTag("16", "LEC"))),
+            TeamInfo("mercedes", "Mercedes", "Mercedes", 0xFF27F4D2, 3, "0", 0, listOf(DriverTag("63", "RUS"), DriverTag("1", "ANT"))),
+            TeamInfo("red_bull", "Red Bull", "Red Bull", 0xFF3671C6, 4, "0", 0, listOf(DriverTag("3", "VER"), DriverTag("6", "HAD"))),
+            TeamInfo("williams", "Williams", "Williams", 0xFF64C4FF, 5, "0", 0, listOf(DriverTag("55", "SAI"), DriverTag("23", "ALB"))),
+            TeamInfo("aston_martin", "Aston Martin", "Aston Martin", 0xFF229971, 6, "0", 0, listOf(DriverTag("14", "ALO"), DriverTag("18", "STR")))
         )
         val nextRace = RaceEvent(
             round = 1,

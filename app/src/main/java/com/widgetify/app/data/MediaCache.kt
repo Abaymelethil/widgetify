@@ -37,7 +37,7 @@ object MediaCache {
         }
     }
 
-    private fun headshotsDir(): File? = cacheRoot?.let { File(it, "driver_headshots").apply { mkdirs() } }
+    private fun headshotsDir(): File? = cacheRoot?.let { File(it, "driver_headshots_v2").apply { mkdirs() } }
     private fun carsDir(): File? = cacheRoot?.let { File(it, "team_cars_v2").apply { mkdirs() } }
     private fun logosDir(): File? = cacheRoot?.let { File(it, "team_logos_v4").apply { mkdirs() } }
     private fun circuitsDir(): File? = cacheRoot?.let { File(it, "circuits").apply { mkdirs() } }
@@ -229,8 +229,19 @@ object MediaCache {
         }
     }
 
+    private fun f1PortraitCode(givenName: String, familyName: String): String {
+        val g = givenName.trim().lowercase(Locale.US).replace(" ", "")
+        val f = familyName.trim().lowercase(Locale.US).replace(" ", "")
+        // Kimi Antonelli uses "andant01" on F1 media CDN (Andrea Kimi Antonelli)
+        if (f == "antonelli") return "andant01"
+        val g3 = g.take(3)
+        val f3 = f.take(3)
+        return "${g3}${f3}01"
+    }
+
     private fun syncDriverHeadshots(snapshot: F1Snapshot) {
         val dir = headshotsDir() ?: return
+        val driverMap = snapshot.drivers.associateBy { it.code.uppercase(Locale.US) }
         val neededCodes = buildSet {
             snapshot.lastRace?.results?.take(3)?.forEach { add(it.driverCode.uppercase(Locale.US)) }
             snapshot.drivers.forEach { add(it.code.uppercase(Locale.US)) }
@@ -241,37 +252,56 @@ object MediaCache {
         }
         if (missingCodes.isEmpty()) return
 
+        val urlByCode = mutableMapOf<String, String>()
         runCatching {
             val req = Request.Builder()
                 .url("https://api.openf1.org/v1/drivers?session_key=latest")
                 .build()
             val body = client.newCall(req).execute().use { resp ->
-                if (!resp.isSuccessful) return
-                resp.body?.string() ?: return
+                if (!resp.isSuccessful) return@use null
+                resp.body?.string()
             }
-            val arr = json.parseToJsonElement(body).jsonArray
-            val urlByCode = mutableMapOf<String, String>()
-            for (elem in arr) {
-                val obj = elem.jsonObject
-                val code = obj["name_acronym"]?.jsonPrimitive?.contentOrNull?.uppercase(Locale.US) ?: continue
-                val url = obj["headshot_url"]?.jsonPrimitive?.contentOrNull ?: continue
-                if (url.startsWith("http")) {
-                    urlByCode[code] = url
-                }
-            }
-            missingCodes.forEach { code ->
-                val url = urlByCode[code] ?: return@forEach
-                runCatching {
-                    val imgReq = Request.Builder().url(url).build()
-                    client.newCall(imgReq).execute().use { imgResp ->
-                        if (!imgResp.isSuccessful) return@use
-                        val bytes = imgResp.body?.bytes() ?: return@use
-                        if (bytes.isNotEmpty()) {
-                            File(dir, "$code.png").writeBytes(bytes)
-                            headshotMemCache.remove(code)
-                        }
+            if (!body.isNullOrBlank()) {
+                val arr = json.parseToJsonElement(body).jsonArray
+                for (elem in arr) {
+                    val obj = elem.jsonObject
+                    val code = obj["name_acronym"]?.jsonPrimitive?.contentOrNull?.uppercase(Locale.US) ?: continue
+                    val url = obj["headshot_url"]?.jsonPrimitive?.contentOrNull ?: continue
+                    if (url.startsWith("http")) {
+                        urlByCode[code] = url
                     }
                 }
+            }
+        }
+
+        missingCodes.forEach { code ->
+            val drv = driverMap[code]
+            val teamSlug = drv?.constructorId?.let { carSlugFor(it) }
+            val portraitCode = drv?.let { f1PortraitCode(it.givenName, it.familyName) }
+            val candidates = buildList {
+                if (teamSlug != null && portraitCode != null) {
+                    add("https://media.formula1.com/image/upload/c_lfill,w_512/f_png/q_100/v1740000001/common/f1/2026/$teamSlug/$portraitCode/2026${teamSlug}${portraitCode}right.png")
+                }
+                urlByCode[code]?.let { openF1Url ->
+                    add(openF1Url.replace("/d_driver_fallback_image.png", "").replace("/1col/", "/2col/"))
+                    add(openF1Url.replace("/1col/", "/2col/"))
+                    add(openF1Url)
+                }
+            }
+            for (url in candidates) {
+                val saved = runCatching {
+                    val imgReq = Request.Builder().url(url).build()
+                    client.newCall(imgReq).execute().use { imgResp ->
+                        if (!imgResp.isSuccessful) return@use false
+                        val bytes = imgResp.body?.bytes() ?: return@use false
+                        if (bytes.size > 800) {
+                            File(dir, "$code.png").writeBytes(bytes)
+                            headshotMemCache.remove(code)
+                            true
+                        } else false
+                    }
+                }.getOrDefault(false)
+                if (saved) break
             }
         }
     }

@@ -26,14 +26,13 @@ object F1Repository {
     private const val KEY_SNAPSHOT = "snapshot_json"
     private const val KEY_MOCK_MODE = "mock_2027_enabled_v2"
     private const val KEY_MOCK_ROUND = "mock_2027_round"
+    private const val KEY_MOCK_LAST_ROUND = "mock_2027_last_round"
 
-    fun isMockMode(context: Context): Boolean =
-        context.getSharedPreferences(CACHE_PREFS, Context.MODE_PRIVATE)
-            .getBoolean(KEY_MOCK_MODE, false)
+    fun isMockMode(context: Context): Boolean = false
 
     fun setMockMode(context: Context, enabled: Boolean) {
         context.getSharedPreferences(CACHE_PREFS, Context.MODE_PRIVATE)
-            .edit().putBoolean(KEY_MOCK_MODE, enabled).apply()
+            .edit().putBoolean(KEY_MOCK_MODE, false).apply()
     }
 
     fun getMockRound(context: Context): Int =
@@ -45,8 +44,21 @@ object F1Repository {
             .edit().putInt(KEY_MOCK_ROUND, round).apply()
     }
 
-    fun applyMockSnapshot(context: Context, round: Int = getMockRound(context)): F1Snapshot {
-        val snap = MockData2027.buildSnapshot(round)
+    fun getMockLastRound(context: Context): Int =
+        context.getSharedPreferences(CACHE_PREFS, Context.MODE_PRIVATE)
+            .getInt(KEY_MOCK_LAST_ROUND, 24)
+
+    fun setMockLastRound(context: Context, round: Int) {
+        context.getSharedPreferences(CACHE_PREFS, Context.MODE_PRIVATE)
+            .edit().putInt(KEY_MOCK_LAST_ROUND, round).apply()
+    }
+
+    fun applyMockSnapshot(
+        context: Context,
+        round: Int = getMockRound(context),
+        lastRound: Int = getMockLastRound(context)
+    ): F1Snapshot {
+        val snap = MockData2027.buildSnapshot(round, lastRaceRound = lastRound)
         saveSnapshot(context, snap)
         return snap
     }
@@ -109,7 +121,9 @@ object F1Repository {
 
     suspend fun refreshFromNetwork(context: Context): F1Snapshot = withContext(Dispatchers.IO) {
         if (isMockMode(context)) {
-            return@withContext applyMockSnapshot(context, getMockRound(context))
+            val snap = applyMockSnapshot(context, getMockRound(context))
+            MediaCache.syncMedia(context, snap)
+            return@withContext snap
         }
         val cached = getCachedSnapshot(context)
         try {

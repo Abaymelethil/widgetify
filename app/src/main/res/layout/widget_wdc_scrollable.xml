@@ -8,13 +8,40 @@
     android:paddingTop="2dp"
     android:paddingBottom="12dp">
 
-    <ImageView
-        android:id="@+id/wdc_header"
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:adjustViewBounds="true"
-        android:scaleType="fitCenter"
-        android:contentDescription="@string/widget_wdc_name" />
+        android:layout_height="wrap_content">
+
+        <ImageView
+            android:id="@+id/wdc_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:adjustViewBounds="true"
+            android:scaleType="fitCenter"
+            android:contentDescription="@string/widget_wdc_name" />
+
+        <LinearLayout
+            android:id="@+id/test_tap_overlay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/test_tap_prev"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@android:color/transparent" />
+
+            <TextView
+                android:id="@+id/test_tap_next"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@android:color/transparent" />
+        </LinearLayout>
+    </FrameLayout>
 
     <ListView
         android:id="@+id/wdc_list"

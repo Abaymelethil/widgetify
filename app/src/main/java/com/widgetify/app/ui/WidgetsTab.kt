@@ -41,12 +41,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.widgetify.app.data.F1Repository
 import com.widgetify.app.data.F1Snapshot
 import com.widgetify.app.data.RemoteConfig
@@ -110,6 +114,50 @@ fun WidgetsTab(
         )
     }
 
+    var thumbnails by remember { mutableStateOf<Map<PreviewType, ImageBitmap>>(emptyMap()) }
+
+    LaunchedEffect(refreshKey, remoteCfg.previewDriverId, remoteCfg.previewTeamId) {
+        val rendered = withContext(Dispatchers.Default) {
+            val cfg = WidgetConfig(
+                appWidgetId = -1,
+                driverId = remoteCfg.previewDriverId,
+                teamId = remoteCfg.previewTeamId,
+                theme = WidgetTheme.DEFAULT,
+                use24h = false,
+                showCountdown = true,
+                showWeather = true,
+                useFahrenheit = false,
+                showBackground = true,
+                darkFont = false
+            )
+            PreviewType.entries.associateWith { type ->
+                val full = when (type) {
+                    PreviewType.DRIVER -> WidgetRenderer.renderDriverWidget(cfg, snapshot)
+                    PreviewType.TEAM -> WidgetRenderer.renderTeamWidget(cfg, snapshot)
+                    PreviewType.NEXT_RACE -> WidgetRenderer.renderNextRaceWidget(cfg, snapshot)
+                    PreviewType.LAST_SESSION -> WidgetRenderer.renderLastSessionWidget(cfg, snapshot)
+                    PreviewType.WCC -> WidgetRenderer.renderWccWidget(cfg, snapshot)
+                    PreviewType.WDC -> WidgetRenderer.renderWdcWidget(cfg, snapshot)
+                    PreviewType.TRANS_DRIVER -> WidgetRenderer.renderTransparentDriverWidget(cfg, snapshot)
+                    PreviewType.TRANS_TEAM -> WidgetRenderer.renderTransparentTeamWidget(cfg, snapshot)
+                    PreviewType.TRANS_RACE -> WidgetRenderer.renderTransparentCountdownWidget(cfg, snapshot)
+                }
+                val maxDim = 240f
+                val scale = minOf(maxDim / full.width, maxDim / full.height, 1f)
+                val scaled = if (scale < 1f) {
+                    android.graphics.Bitmap.createScaledBitmap(
+                        full,
+                        (full.width * scale).toInt().coerceAtLeast(1),
+                        (full.height * scale).toInt().coerceAtLeast(1),
+                        true
+                    ).also { full.recycle() }
+                } else full
+                scaled.asImageBitmap()
+            }
+        }
+        thumbnails = rendered
+    }
+
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
@@ -117,7 +165,7 @@ fun WidgetsTab(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item {
+        item(key = "hdr_widgets") {
             Text(
                 text = "WIDGETS",
                 fontFamily = WidgetifyFonts.Display,
@@ -128,28 +176,28 @@ fun WidgetsTab(
             )
         }
 
-        item {
+        item(key = "hdr_essential") {
             SectionHeader("ESSENTIAL WIDGETS")
         }
-        items(freeWidgets.size) { index ->
+        items(freeWidgets.size, key = { "free_$it" }) { index ->
             val item = freeWidgets[index]
-            WidgetCard(item = item, snapshot = snapshot, remoteCfg = remoteCfg, refreshKey = refreshKey) {
+            WidgetCard(item = item, thumbnail = thumbnails[item.previewType]) {
                 pinWidget(context, item.receiverClass)
             }
         }
 
-        item {
+        item(key = "hdr_standings") {
             Spacer(modifier = Modifier.height(14.dp))
             SectionHeader("STANDINGS & RESULTS")
         }
-        items(premiumWidgets.size) { index ->
+        items(premiumWidgets.size, key = { "prem_$it" }) { index ->
             val item = premiumWidgets[index]
-            WidgetCard(item = item, snapshot = snapshot, remoteCfg = remoteCfg, refreshKey = refreshKey) {
+            WidgetCard(item = item, thumbnail = thumbnails[item.previewType]) {
                 pinWidget(context, item.receiverClass)
             }
         }
 
-        item {
+        item(key = "hdr_min") {
             Spacer(modifier = Modifier.height(14.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -181,9 +229,9 @@ fun WidgetsTab(
                 }
             }
         }
-        items(transparentWidgets.size) { index ->
+        items(transparentWidgets.size, key = { "min_$it" }) { index ->
             val item = transparentWidgets[index]
-            WidgetCard(item = item, snapshot = snapshot, remoteCfg = remoteCfg, refreshKey = refreshKey) {
+            WidgetCard(item = item, thumbnail = thumbnails[item.previewType]) {
                 pinWidget(context, item.receiverClass)
             }
         }
@@ -229,9 +277,7 @@ private fun SectionHeader(title: String) {
 @Composable
 private fun WidgetCard(
     item: WidgetItemSpec,
-    snapshot: F1Snapshot,
-    remoteCfg: RemoteConfig,
-    refreshKey: Int,
+    thumbnail: ImageBitmap?,
     onClick: () -> Unit
 ) {
     Surface(
@@ -248,12 +294,7 @@ private fun WidgetCard(
                 .padding(horizontal = 16.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            WidgetThumbnail(
-                type = item.previewType,
-                snapshot = snapshot,
-                remoteCfg = remoteCfg,
-                refreshKey = refreshKey
-            )
+            WidgetThumbnail(thumbnail = thumbnail)
             Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -284,38 +325,7 @@ private fun WidgetCard(
 }
 
 @Composable
-private fun WidgetThumbnail(
-    type: PreviewType,
-    snapshot: F1Snapshot,
-    remoteCfg: RemoteConfig,
-    refreshKey: Int
-) {
-    val bmp = remember(type, refreshKey, remoteCfg.previewDriverId, remoteCfg.previewTeamId) {
-        val cfg = WidgetConfig(
-            appWidgetId = -1,
-            driverId = remoteCfg.previewDriverId,
-            teamId = remoteCfg.previewTeamId,
-            theme = WidgetTheme.DEFAULT,
-            use24h = false,
-            showCountdown = true,
-            showWeather = true,
-            useFahrenheit = false,
-            showBackground = true,
-            darkFont = false
-        )
-        when (type) {
-            PreviewType.DRIVER -> WidgetRenderer.renderDriverWidget(cfg, snapshot)
-            PreviewType.TEAM -> WidgetRenderer.renderTeamWidget(cfg, snapshot)
-            PreviewType.NEXT_RACE -> WidgetRenderer.renderNextRaceWidget(cfg, snapshot)
-            PreviewType.LAST_SESSION -> WidgetRenderer.renderLastSessionWidget(cfg, snapshot)
-            PreviewType.WCC -> WidgetRenderer.renderWccWidget(cfg, snapshot)
-            PreviewType.WDC -> WidgetRenderer.renderWdcWidget(cfg, snapshot)
-            PreviewType.TRANS_DRIVER -> WidgetRenderer.renderTransparentDriverWidget(cfg, snapshot)
-            PreviewType.TRANS_TEAM -> WidgetRenderer.renderTransparentTeamWidget(cfg, snapshot)
-            PreviewType.TRANS_RACE -> WidgetRenderer.renderTransparentCountdownWidget(cfg, snapshot)
-        }
-    }
-
+private fun WidgetThumbnail(thumbnail: ImageBitmap?) {
     Box(
         modifier = Modifier
             .size(74.dp)
@@ -323,12 +333,14 @@ private fun WidgetThumbnail(
             .background(Color(0xFF141414)),
         contentAlignment = Alignment.Center
     ) {
-        Image(
-            bitmap = bmp.asImageBitmap(),
-            contentDescription = null,
-            contentScale = ContentScale.Fit,
-            modifier = Modifier.fillMaxSize()
-        )
+        if (thumbnail != null) {
+            Image(
+                bitmap = thumbnail,
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
     }
 }
 

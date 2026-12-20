@@ -93,7 +93,7 @@ fun MoreTab(modifier: Modifier = Modifier) {
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item {
+        item(key = "hdr_more") {
             Text(
                 text = "MORE",
                 fontFamily = WidgetifyFonts.Display,
@@ -104,7 +104,7 @@ fun MoreTab(modifier: Modifier = Modifier) {
             )
         }
 
-        item {
+        item(key = "sync_now") {
             MoreActionCard(
                 icon = Icons.Outlined.Refresh,
                 title = "Sync F1 Data Now",

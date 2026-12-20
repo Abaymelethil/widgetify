@@ -124,42 +124,42 @@ object MockData2027 {
         get() = listOf(preSeasonTesting2027) + calendar2027
 
     val mockDrivers2027: List<DriverInfo> = listOf(
-        DriverInfo("antonelli", "ANT", "12", "Kimi", "Antonelli", "Italian", "\uD83C\uDDEE\uD83C\uDDF9", "mercedes", "Mercedes", 0xFF27F4D2, 1, "442", 7),
-        DriverInfo("verstappen", "VER", "1", "Max", "Verstappen", "Dutch", "\uD83C\uDDF3\uD83C\uDDF1", "red_bull", "Red Bull", 0xFF3671C6, 2, "341", 5),
-        DriverInfo("russell", "RUS", "63", "George", "Russell", "British", "\uD83C\uDDEC\uD83C\uDDE7", "mercedes", "Mercedes", 0xFF27F4D2, 3, "294", 3),
-        DriverInfo("norris", "NOR", "4", "Lando", "Norris", "British", "\uD83C\uDDEC\uD83C\uDDE7", "mclaren", "McLaren", 0xFFFF8000, 4, "284", 3),
-        DriverInfo("hamilton", "HAM", "44", "Lewis", "Hamilton", "British", "\uD83C\uDDEC\uD83C\uDDE7", "ferrari", "Ferrari", 0xFFE8002D, 5, "283", 2),
-        DriverInfo("leclerc", "LEC", "16", "Charles", "Leclerc", "Monegasque", "\uD83C\uDDF2\uD83C\uDDE8", "ferrari", "Ferrari", 0xFFE8002D, 6, "262", 2),
-        DriverInfo("piastri", "PIA", "81", "Oscar", "Piastri", "Australian", "\uD83C\uDDE6\uD83C\uDDFA", "mclaren", "McLaren", 0xFFFF8000, 7, "200", 1),
-        DriverInfo("hadjar", "HAD", "6", "Isack", "Hadjar", "French", "\uD83C\uDDEB\uD83C\uDDF7", "red_bull", "Red Bull", 0xFF3671C6, 8, "130", 1),
-        DriverInfo("sainz", "SAI", "55", "Carlos", "Sainz", "Spanish", "\uD83C\uDDEA\uD83C\uDDF8", "williams", "Williams", 0xFF64C4FF, 9, "118", 0),
-        DriverInfo("albon", "ALB", "23", "Alexander", "Albon", "Thai", "\uD83C\uDDF9\uD83C\uDDED", "williams", "Williams", 0xFF64C4FF, 10, "96", 0),
+        DriverInfo("antonelli", "ANT", "1", "Kimi", "Antonelli", "Italian", "\uD83C\uDDEE\uD83C\uDDF9", "mercedes", "Mercedes", 0xFF00D7B6, 1, "442", 7),
+        DriverInfo("max_verstappen", "VER", "3", "Max", "Verstappen", "Dutch", "\uD83C\uDDF3\uD83C\uDDF1", "red_bull", "Red Bull", 0xFF4781D7, 2, "341", 5),
+        DriverInfo("russell", "RUS", "63", "George", "Russell", "British", "\uD83C\uDDEC\uD83C\uDDE7", "mercedes", "Mercedes", 0xFF00D7B6, 3, "294", 3),
+        DriverInfo("norris", "NOR", "4", "Lando", "Norris", "British", "\uD83C\uDDEC\uD83C\uDDE7", "mclaren", "McLaren", 0xFFF47600, 4, "284", 3),
+        DriverInfo("hamilton", "HAM", "44", "Lewis", "Hamilton", "British", "\uD83C\uDDEC\uD83C\uDDE7", "ferrari", "Ferrari", 0xFFED1131, 5, "283", 2),
+        DriverInfo("leclerc", "LEC", "16", "Charles", "Leclerc", "Monegasque", "\uD83C\uDDF2\uD83C\uDDE8", "ferrari", "Ferrari", 0xFFED1131, 6, "262", 2),
+        DriverInfo("piastri", "PIA", "81", "Oscar", "Piastri", "Australian", "\uD83C\uDDE6\uD83C\uDDFA", "mclaren", "McLaren", 0xFFF47600, 7, "200", 1),
+        DriverInfo("hadjar", "HAD", "6", "Isack", "Hadjar", "French", "\uD83C\uDDEB\uD83C\uDDF7", "red_bull", "Red Bull", 0xFF4781D7, 8, "130", 1),
+        DriverInfo("sainz", "SAI", "55", "Carlos", "Sainz", "Spanish", "\uD83C\uDDEA\uD83C\uDDF8", "williams", "Williams", 0xFF1868DB, 9, "118", 0),
+        DriverInfo("albon", "ALB", "23", "Alexander", "Albon", "Thai", "\uD83C\uDDF9\uD83C\uDDED", "williams", "Williams", 0xFF1868DB, 10, "96", 0),
         DriverInfo("alonso", "ALO", "14", "Fernando", "Alonso", "Spanish", "\uD83C\uDDEA\uD83C\uDDF8", "aston_martin", "Aston Martin", 0xFF229971, 11, "82", 0),
-        DriverInfo("gasly", "GAS", "10", "Pierre", "Gasly", "French", "\uD83C\uDDEB\uD83C\uDDF7", "alpine", "Alpine", 0xFFFF87BC, 12, "68", 0),
-        DriverInfo("hulkenberg", "HUL", "27", "Nico", "Hulkenberg", "German", "\uD83C\uDDE9\uD83C\uDDEA", "audi", "Audi", 0xFF52E252, 13, "54", 0),
-        DriverInfo("bearman", "BEA", "87", "Oliver", "Bearman", "British", "\uD83C\uDDEC\uD83C\uDDE7", "haas", "Haas", 0xFFB6BABD, 14, "47", 0),
-        DriverInfo("lawson", "LAW", "30", "Liam", "Lawson", "New Zealander", "\uD83C\uDDF3\uD83C\uDDFF", "racing_bulls", "Racing Bulls", 0xFF6692FF, 15, "41", 0),
-        DriverInfo("ocon", "OCO", "31", "Esteban", "Ocon", "French", "\uD83C\uDDEB\uD83C\uDDF7", "haas", "Haas", 0xFFB6BABD, 16, "36", 0),
-        DriverInfo("bortoleto", "BOR", "5", "Gabriel", "Bortoleto", "Brazilian", "\uD83C\uDDE7\uD83C\uDDF7", "audi", "Audi", 0xFF52E252, 17, "29", 0),
+        DriverInfo("gasly", "GAS", "10", "Pierre", "Gasly", "French", "\uD83C\uDDEB\uD83C\uDDF7", "alpine", "Alpine", 0xFF00A1E8, 12, "68", 0),
+        DriverInfo("hulkenberg", "HUL", "27", "Nico", "Hulkenberg", "German", "\uD83C\uDDE9\uD83C\uDDEA", "audi", "Audi", 0xFFF50537, 13, "54", 0),
+        DriverInfo("bearman", "BEA", "87", "Oliver", "Bearman", "British", "\uD83C\uDDEC\uD83C\uDDE7", "haas", "Haas", 0xFF9C9FA2, 14, "47", 0),
+        DriverInfo("lawson", "LAW", "30", "Liam", "Lawson", "New Zealander", "\uD83C\uDDF3\uD83C\uDDFF", "racing_bulls", "Racing Bulls", 0xFF6C98FF, 15, "41", 0),
+        DriverInfo("camara", "CAM", "51", "Rafael", "Camara", "Brazilian", "\uD83C\uDDE7\uD83C\uDDF7", "haas", "Haas", 0xFF9C9FA2, 16, "36", 0),
+        DriverInfo("bortoleto", "BOR", "5", "Gabriel", "Bortoleto", "Brazilian", "\uD83C\uDDE7\uD83C\uDDF7", "audi", "Audi", 0xFFF50537, 17, "29", 0),
         DriverInfo("stroll", "STR", "18", "Lance", "Stroll", "Canadian", "\uD83C\uDDE8\uD83C\uDDE6", "aston_martin", "Aston Martin", 0xFF229971, 18, "24", 0),
-        DriverInfo("tsunoda", "TSU", "22", "Yuki", "Tsunoda", "Japanese", "\uD83C\uDDEF\uD83C\uDDF5", "racing_bulls", "Racing Bulls", 0xFF6692FF, 19, "18", 0),
-        DriverInfo("colapinto", "COL", "43", "Franco", "Colapinto", "Argentine", "\uD83C\uDDE6\uD83C\uDDF7", "alpine", "Alpine", 0xFFFF87BC, 20, "14", 0),
-        DriverInfo("bottas", "BOT", "77", "Valtteri", "Bottas", "Finnish", "\uD83C\uDDEB\uD83C\uDDEE", "cadillac", "Cadillac", 0xFFCCCCCC, 21, "9", 0),
-        DriverInfo("perez", "PER", "11", "Sergio", "Perez", "Mexican", "\uD83C\uDDF2\uD83C\uDDFD", "cadillac", "Cadillac", 0xFFCCCCCC, 22, "6", 0)
+        DriverInfo("lindblad", "LIN", "41", "Arvid", "Lindblad", "British", "\uD83C\uDDEC\uD83C\uDDE7", "racing_bulls", "Racing Bulls", 0xFF6C98FF, 19, "18", 0),
+        DriverInfo("colapinto", "COL", "43", "Franco", "Colapinto", "Argentine", "\uD83C\uDDE6\uD83C\uDDF7", "alpine", "Alpine", 0xFF00A1E8, 20, "14", 0),
+        DriverInfo("bottas", "BOT", "77", "Valtteri", "Bottas", "Finnish", "\uD83C\uDDEB\uD83C\uDDEE", "cadillac", "Cadillac", 0xFF909090, 21, "9", 0),
+        DriverInfo("perez", "PER", "11", "Sergio", "Perez", "Mexican", "\uD83C\uDDF2\uD83C\uDDFD", "cadillac", "Cadillac", 0xFF909090, 22, "6", 0)
     )
 
     val mockTeams2027: List<TeamInfo> = listOf(
-        TeamInfo("mercedes", "Mercedes-AMG", "Mercedes", 0xFF27F4D2, 1, "736", 10, listOf(DriverTag("12", "ANT"), DriverTag("63", "RUS"))),
-        TeamInfo("ferrari", "Scuderia Ferrari", "Ferrari", 0xFFE8002D, 2, "545", 4, listOf(DriverTag("44", "HAM"), DriverTag("16", "LEC"))),
-        TeamInfo("mclaren", "McLaren F1 Team", "McLaren", 0xFFFF8000, 3, "484", 4, listOf(DriverTag("4", "NOR"), DriverTag("81", "PIA"))),
-        TeamInfo("red_bull", "Oracle Red Bull Racing", "Red Bull", 0xFF3671C6, 4, "471", 6, listOf(DriverTag("1", "VER"), DriverTag("6", "HAD"))),
-        TeamInfo("williams", "Williams Racing", "Williams", 0xFF64C4FF, 5, "214", 0, listOf(DriverTag("55", "SAI"), DriverTag("23", "ALB"))),
+        TeamInfo("mercedes", "Mercedes-AMG", "Mercedes", 0xFF00D7B6, 1, "736", 10, listOf(DriverTag("1", "ANT"), DriverTag("63", "RUS"))),
+        TeamInfo("ferrari", "Scuderia Ferrari", "Ferrari", 0xFFED1131, 2, "545", 4, listOf(DriverTag("44", "HAM"), DriverTag("16", "LEC"))),
+        TeamInfo("mclaren", "McLaren F1 Team", "McLaren", 0xFFF47600, 3, "484", 4, listOf(DriverTag("4", "NOR"), DriverTag("81", "PIA"))),
+        TeamInfo("red_bull", "Oracle Red Bull Racing", "Red Bull", 0xFF4781D7, 4, "471", 6, listOf(DriverTag("3", "VER"), DriverTag("6", "HAD"))),
+        TeamInfo("williams", "Williams Racing", "Williams", 0xFF1868DB, 5, "214", 0, listOf(DriverTag("55", "SAI"), DriverTag("23", "ALB"))),
         TeamInfo("aston_martin", "Aston Martin", "Aston Martin", 0xFF229971, 6, "106", 0, listOf(DriverTag("14", "ALO"), DriverTag("18", "STR"))),
-        TeamInfo("haas", "Haas F1 Team", "Haas", 0xFFB6BABD, 7, "83", 0, listOf(DriverTag("87", "BEA"), DriverTag("31", "OCO"))),
-        TeamInfo("audi", "Audi F1 Team", "Audi", 0xFF52E252, 8, "83", 0, listOf(DriverTag("27", "HUL"), DriverTag("5", "BOR"))),
-        TeamInfo("alpine", "Alpine F1 Team", "Alpine", 0xFFFF87BC, 9, "82", 0, listOf(DriverTag("10", "GAS"), DriverTag("43", "COL"))),
-        TeamInfo("racing_bulls", "Racing Bulls", "Racing Bulls", 0xFF6692FF, 10, "59", 0, listOf(DriverTag("30", "LAW"), DriverTag("22", "TSU"))),
-        TeamInfo("cadillac", "Cadillac F1 Team", "Cadillac", 0xFFCCCCCC, 11, "15", 0, listOf(DriverTag("77", "BOT"), DriverTag("11", "PER")))
+        TeamInfo("haas", "Haas F1 Team", "Haas", 0xFF9C9FA2, 7, "83", 0, listOf(DriverTag("87", "BEA"), DriverTag("51", "CAM"))),
+        TeamInfo("audi", "Audi F1 Team", "Audi", 0xFFF50537, 8, "83", 0, listOf(DriverTag("27", "HUL"), DriverTag("5", "BOR"))),
+        TeamInfo("alpine", "Alpine F1 Team", "Alpine", 0xFF00A1E8, 9, "82", 0, listOf(DriverTag("10", "GAS"), DriverTag("43", "COL"))),
+        TeamInfo("racing_bulls", "Racing Bulls", "Racing Bulls", 0xFF6C98FF, 10, "59", 0, listOf(DriverTag("30", "LAW"), DriverTag("41", "LIN"))),
+        TeamInfo("cadillac", "Cadillac F1 Team", "Cadillac", 0xFF909090, 11, "15", 0, listOf(DriverTag("77", "BOT"), DriverTag("11", "PER")))
     )
 
     val mockLastRace2027 = LastSessionResult(
@@ -211,7 +211,36 @@ object MockData2027 {
         )
     }
 
-    fun buildSnapshot(roundNumber: Int = 1, randomizeWeather: Boolean = true): F1Snapshot {
+    fun buildLastRaceForRound(roundNumber: Int): LastSessionResult {
+        val race = calendar2027.firstOrNull { it.round == roundNumber } ?: calendar2027.last()
+        val offset = (roundNumber - 1).coerceAtLeast(0)
+        val pts = listOf("25 PTS", "18 PTS", "15 PTS", "12 PTS", "10 PTS")
+        val gaps = listOf("1:25:42.104", "+2.418s", "+8.912s", "+14.305s", "+19.671s")
+        val entries = (0 until 5).map { i ->
+            val drv = mockDrivers2027[(offset + i) % mockDrivers2027.size]
+            RaceResultEntry(
+                position = i + 1,
+                driverCode = drv.code,
+                givenName = drv.givenName,
+                familyName = drv.familyName,
+                flagEmoji = drv.flagEmoji,
+                constructorName = drv.constructorName.uppercase(Locale.US),
+                teamColorHex = drv.teamColorHex,
+                points = pts[i],
+                timeOrStatus = gaps[i]
+            )
+        }
+        return LastSessionResult(
+            round = race.round,
+            raceName = race.raceName,
+            officialName = race.officialName,
+            countryFlag = race.flagEmoji,
+            sessionLabel = "LAST RACE RESULTS",
+            results = entries
+        )
+    }
+
+    fun buildSnapshot(roundNumber: Int = 1, randomizeWeather: Boolean = true, lastRaceRound: Int = 24): F1Snapshot {
         val baseRace = if (roundNumber == 0) raceWeekTestEvent()
         else calendar2027.firstOrNull { it.round == roundNumber } ?: calendar2027.first()
         val race = if (randomizeWeather) withRandomWeather(baseRace) else baseRace
@@ -220,7 +249,7 @@ object MockData2027 {
             drivers = mockDrivers2027,
             teams = mockTeams2027,
             nextRace = race,
-            lastRace = mockLastRace2027,
+            lastRace = buildLastRaceForRound(lastRaceRound),
             updatedAtMillis = System.currentTimeMillis(),
             isMock = true
         )

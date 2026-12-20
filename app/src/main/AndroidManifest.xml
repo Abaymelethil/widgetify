@@ -236,5 +236,9 @@
             android:name=".widgets.WidgetTapReceiver"
             android:exported="false" />
 
+        <receiver
+            android:name=".widgets.CountdownTickReceiver"
+            android:exported="false" />
+
     </application>
 </manifest>
