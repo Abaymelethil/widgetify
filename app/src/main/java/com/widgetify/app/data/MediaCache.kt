@@ -38,8 +38,8 @@ object MediaCache {
     }
 
     private fun headshotsDir(): File? = cacheRoot?.let { File(it, "driver_headshots").apply { mkdirs() } }
-    private fun carsDir(): File? = cacheRoot?.let { File(it, "team_cars").apply { mkdirs() } }
-    private fun logosDir(): File? = cacheRoot?.let { File(it, "team_logos_v3").apply { mkdirs() } }
+    private fun carsDir(): File? = cacheRoot?.let { File(it, "team_cars_v2").apply { mkdirs() } }
+    private fun logosDir(): File? = cacheRoot?.let { File(it, "team_logos_v4").apply { mkdirs() } }
     private fun circuitsDir(): File? = cacheRoot?.let { File(it, "circuits").apply { mkdirs() } }
 
     private fun carSlugFor(teamId: String): String? {
@@ -75,7 +75,7 @@ object MediaCache {
     fun loadTeamLogo(teamId: String): Bitmap? {
         val slug = carSlugFor(teamId) ?: return null
         logoMemCache[slug]?.let { return it }
-        val file = logosDir()?.let { File(it, "$slug.webp") } ?: return null
+        val file = logosDir()?.let { File(it, "$slug.png") } ?: return null
         if (!file.exists() || file.length() == 0L) return null
         return runCatching {
             val raw = BitmapFactory.decodeFile(file.absolutePath) ?: return@runCatching null
@@ -190,10 +190,10 @@ object MediaCache {
         val dir = logosDir() ?: return
         val slugs = snapshot.teams.mapNotNull { carSlugFor(it.id) }.distinct()
         slugs.forEach { slug ->
-            val file = File(dir, "$slug.webp")
+            val file = File(dir, "$slug.png")
             if (file.exists() && file.length() > 0L) return@forEach
-            val asset = if (slug == "ferrari") "2026ferrarilogo.webp" else "2026${slug}logowhite.webp"
-            val url = "https://media.formula1.com/image/upload/c_lfill,w_256/q_auto/v1740000001/common/f1/2026/$slug/$asset"
+            val asset = if (slug == "ferrari") "2026ferrarilogo.png" else "2026${slug}logowhite.png"
+            val url = "https://media.formula1.com/image/upload/c_fit,w_1024/f_png/q_100/v1740000001/common/f1/2026/$slug/$asset"
             runCatching {
                 val req = Request.Builder().url(url).build()
                 client.newCall(req).execute().use { resp ->
@@ -214,7 +214,7 @@ object MediaCache {
         slugs.forEach { slug ->
             val file = File(dir, "$slug.webp")
             if (file.exists() && file.length() > 0L) return@forEach
-            val url = "https://media.formula1.com/image/upload/c_lfill,w_720/q_auto/v1740000001/common/f1/2026/$slug/2026${slug}carright.webp"
+            val url = "https://media.formula1.com/image/upload/c_lfill,w_1440/q_auto:best/v1740000001/common/f1/2026/$slug/2026${slug}carright.webp"
             runCatching {
                 val req = Request.Builder().url(url).build()
                 client.newCall(req).execute().use { resp ->

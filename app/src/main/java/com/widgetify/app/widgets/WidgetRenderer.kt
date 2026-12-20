@@ -685,12 +685,12 @@ object WidgetRenderer {
         return bmp
     }
 
-    /** Matches OG Transparent Driver (bold scale so it fills lockscreen/home cleanly) */
+    /** Matches OG Transparent Driver (2x HD canvas 880x800 so text & lines stay razor-sharp) */
     fun renderTransparentDriverWidget(config: WidgetConfig, snapshot: F1Snapshot): Bitmap {
-        val w = 440
-        val h = 400
-        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-        val c = Canvas(bmp)
+        val w = 440f
+        val h = 400f
+        val bmp = Bitmap.createBitmap(880, 800, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp).apply { scale(2f, 2f) }
         val textColor = if (config.darkFont) 0xFF111111.toInt() else Color.WHITE
         val subColor = if (config.darkFont) 0xFF444444.toInt() else 0xFFE6E6E6.toInt()
 
@@ -715,12 +715,12 @@ object WidgetRenderer {
         return bmp
     }
 
-    /** Matches OG Transparent Team (bold scale so it fills lockscreen/home cleanly) */
+    /** Matches OG Transparent Team (2x HD canvas 880x800 so 1024px team logos stay razor-sharp) */
     fun renderTransparentTeamWidget(config: WidgetConfig, snapshot: F1Snapshot): Bitmap {
-        val w = 440
-        val h = 400
-        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-        val c = Canvas(bmp)
+        val w = 440f
+        val h = 400f
+        val bmp = Bitmap.createBitmap(880, 800, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp).apply { scale(2f, 2f) }
         val textColor = if (config.darkFont) 0xFF111111.toInt() else Color.WHITE
         val subColor = if (config.darkFont) 0xFF444444.toInt() else 0xFFE6E6E6.toInt()
 
