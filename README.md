@@ -51,4 +51,4 @@ Requires Android 8.0 (API 26) or newer.
 
 ## Contact
 
-Made by **Abay** — [GitHub](https://github.com/Abaymelethil) · abay@astermail.org
+Questions or feedback? Reach me at abay@astermail.org

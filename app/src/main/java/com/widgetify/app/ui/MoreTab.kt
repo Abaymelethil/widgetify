@@ -538,11 +538,11 @@ fun MoreTab(modifier: Modifier = Modifier) {
                     AboutInfoRow(label = "Developer", value = UpdateChecker.DEVELOPER_NAME, onClick = null)
                     AboutInfoRow(
                         label = "GitHub",
-                        value = "github.com/${UpdateChecker.GITHUB_OWNER}",
+                        value = "github.com/${UpdateChecker.GITHUB_OWNER}/${UpdateChecker.GITHUB_REPO}",
                         onClick = {
                             runCatching {
                                 context.startActivity(
-                                    Intent(Intent.ACTION_VIEW, Uri.parse(UpdateChecker.GITHUB_PROFILE_URL))
+                                    Intent(Intent.ACTION_VIEW, Uri.parse(UpdateChecker.GITHUB_REPO_URL))
                                 )
                             }
                         }
