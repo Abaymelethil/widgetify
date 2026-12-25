@@ -51,7 +51,7 @@ Pulls live standings, schedules, and results from [Jolpica-F1](https://github.co
 ### Build from Source
 
 ```bash
-git clone https://github.com/Abaymelethil/widgetify.git
+git clone https://github.com/abay-em/widgetify.git
 cd widgetify
 ./gradlew assembleDebug
 ```
