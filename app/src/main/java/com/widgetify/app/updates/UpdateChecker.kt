@@ -30,9 +30,9 @@ import okhttp3.Request
 import java.util.concurrent.TimeUnit
 
 object UpdateChecker {
-    const val GITHUB_OWNER = "Abaymelethil"
+    const val GITHUB_OWNER = "abay-em"
     const val GITHUB_REPO = "widgetify"
-    const val GITHUB_REPO_URL = "https://github.com/Abaymelethil/widgetify"
+    const val GITHUB_REPO_URL = "https://github.com/abay-em/widgetify"
     const val DEVELOPER_NAME = "Abay"
     const val DEVELOPER_EMAIL = "abay@astermail.org"
 

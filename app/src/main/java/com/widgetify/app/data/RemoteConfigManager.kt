@@ -31,7 +31,7 @@ data class RemoteConfig(
 object RemoteConfigManager {
     private const val PREFS = "widgetify_remote_config"
     private const val KEY_JSON = "config_json"
-    private const val CONFIG_URL = "https://raw.githubusercontent.com/Abaymelethil/widgetify/main/remote-config.json"
+    private const val CONFIG_URL = "https://raw.githubusercontent.com/abay-em/widgetify/main/remote-config.json"
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
     private val client = OkHttpClient.Builder()
