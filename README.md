@@ -2,6 +2,9 @@
 
 Open-source Formula 1 widgets for Android. Built with Kotlin and Jetpack Compose.
 
+[![Download Latest APK](https://img.shields.io/github/v/release/abay-em/widgetify?label=Download%20Latest%20APK&style=for-the-badge)](https://github.com/abay-em/widgetify/releases/latest)
+[![All Releases](https://img.shields.io/badge/All%20Releases-GitHub-181717?style=for-the-badge&logo=github)](https://github.com/abay-em/widgetify/releases)
+
 Pulls live standings, schedules, and results from [Jolpica-F1](https://github.com/jolpica/jolpica-f1), driver headshots from [OpenF1](https://openf1.org/), track layouts from [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits), and race-week weather from [Open-Meteo](https://open-meteo.com/).
 
 ## Samples
@@ -39,7 +42,13 @@ Pulls live standings, schedules, and results from [Jolpica-F1](https://github.co
 
 ## Install
 
-Grab the latest APK from [Releases](https://github.com/Abaymelethil/widgetify/releases), or build it yourself:
+### Download APK (Recommended)
+
+1. **[Download Latest APK](https://github.com/abay-em/widgetify/releases/latest)** from [GitHub Releases](https://github.com/abay-em/widgetify/releases) (Android 8.0 / API 26 or newer).
+2. Open the `.apk` on your phone, allow **Install unknown apps** if prompted, and tap **Install**.
+3. Long-press your home screen → **Widgets** → pick any Widgetify widget.
+
+### Build from Source
 
 ```bash
 git clone https://github.com/Abaymelethil/widgetify.git
